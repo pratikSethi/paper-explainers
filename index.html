@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Visual, interactive explainers for influential systems papers.">
+<title>Paper Explainers — papers you can play with</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1118;--panel:#141b25;--ink:#e8f0f6;--strong:#f8fbfd;--muted:#96a7b9;--faint:#8496ab;--line:#2a3748;--green:#58e6ad;--blue:#72baff;--violet:#c4a1ff;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{max-width:1050px;margin:auto;padding:30px clamp(20px,5vw,60px) 50px}.top{display:flex;align-items:center;gap:12px;margin-bottom:80px}.brand{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--green);border-radius:9px;color:var(--green);font:13px var(--mono);text-decoration:none;transform:rotate(-3deg)}.wordmark{font-weight:750;letter-spacing:-.02em}.back{margin-left:auto;color:var(--muted);font-size:13px;text-decoration:none}.back:hover{color:var(--green)}.eyebrow{font:11px var(--mono);letter-spacing:.14em;color:var(--green);margin-bottom:18px}h1{font-size:clamp(42px,7vw,72px);line-height:1.04;letter-spacing:-.045em;margin:0 0 24px;color:var(--strong)}h1 span{color:var(--green)}.deck{max-width:650px;color:var(--muted);font-size:18px;margin-bottom:48px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{min-height:310px;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:25px;text-decoration:none;display:flex;flex-direction:column;transition:border-color .18s,transform .18s}.a-card:hover{border-color:var(--green);transform:translateY(-3px)}.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--faint);font:11px var(--mono)}.number{color:var(--green)}.tag{border:1px solid var(--line);border-radius:20px;padding:3px 9px}.card h2{font-size:31px;letter-spacing:-.03em;margin:30px 0 12px;color:var(--strong)}.card p{color:var(--muted);font-size:14px;margin:0}.topics{display:flex;gap:7px;flex-wrap:wrap;margin-top:22px}.topics span{font-size:11px;color:var(--blue);border:1px solid #294b6a;background:#172f47;border-radius:20px;padding:3px 9px}.open{margin-top:auto;padding-top:28px;color:var(--green);font-size:13px;font-weight:700}.quiet{border-style:dashed;background:transparent}.quiet h2{color:var(--muted);font-size:23px}.quiet .open{color:var(--faint);font-weight:500}footer{border-top:1px solid var(--line);margin-top:45px;padding-top:20px;color:var(--faint);font-size:12px;display:flex;justify-content:space-between;gap:15px}footer a{color:var(--blue);text-decoration:none}a:focus-visible{outline:2px solid var(--green);outline-offset:4px}@media(max-width:650px){.top{margin-bottom:55px}.grid{grid-template-columns:1fr}.card{min-height:280px}footer{display:block}.deck{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="top" aria-label="Site navigation"><a class="brand" href="./" aria-label="Paper Explainers home">P/</a><span class="wordmark">Paper Explainers</span><a class="back" href="https://pratiksethi.dev/projects/">← All projects</a></nav>
+  <header>
+    <div class="eyebrow">LEARN BY EXPLORING</div>
+    <h1>Papers you can<br><span>play with.</span></h1>
+    <p class="deck">Visual, interactive walkthroughs of influential systems papers. One idea per screen, real examples, and small labs you can run in your browser.</p>
+  </header>
+  <section class="grid" aria-label="Available paper explainers">
+    <a class="card a-card" href="dremel/">
+      <div class="card-top"><span class="number">01</span><span class="tag">VLDB · 2010</span></div>
+      <h2>Dremel</h2>
+      <p>How Google made trillion-row, nested datasets feel interactive, and how repetition and definition levels led to Apache Parquet.</p>
+      <div class="topics"><span>Nested data</span><span>Column storage</span><span>Distributed queries</span><span>Parquet</span></div>
+      <span class="open">Open the playground →</span>
+    </a>
+    <div class="card quiet">
+      <div class="card-top"><span>NEXT</span><span class="tag">ONE AT A TIME</span></div>
+      <h2>More papers, chosen for their ideas.</h2>
+      <p>Each explainer starts with the paper's own examples and keeps measured results separate from illustrations.</p>
+      <span class="open">Browse the source papers when you visit.</span>
+    </div>
+  </section>
+  <footer><span>Built by Pratik Sethi · Papers belong to their respective authors.</span><a href="https://github.com/pratikSethi/paper-explainers">Source repository ↗</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive, visual field guide to Dremel: Interactive Analysis of Web-Scale Datasets.">
+<title>Dremel, unfolded — an interactive field guide</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d1118;--panel:#141b25;--panel-2:#101722;--panel-3:#192331;
+  --ink:#e8f0f6;--strong:#f8fbfd;--muted:#96a7b9;--faint:#8496ab;
+  --line:#2a3748;--line-strong:#3b4c61;
+  --green:#58e6ad;--green-dim:#173c32;--blue:#72baff;--blue-dim:#172f47;
+  --violet:#c4a1ff;--violet-dim:#2b2342;--amber:#f2bd72;--amber-dim:#3a2d1b;
+  --red:#ff7d91;--red-dim:#3b202b;--cyan:#6bd9e8;
+  --shadow:0 18px 50px rgba(0,0,0,.24);
+  --radius:18px;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}h1,h2,h3,h4,p{margin-top:0}h1,h2,h3,h4{color:var(--strong);line-height:1.15;letter-spacing:-.025em}h1{font-size:clamp(38px,5.5vw,68px);margin-bottom:20px}h2{font-size:clamp(29px,3.5vw,43px);margin-bottom:16px}.chapter-head h1{font-size:clamp(29px,3.5vw,43px);margin-bottom:16px}h3{font-size:20px;margin-bottom:10px}h4{font-size:15px;margin-bottom:8px}p{margin-bottom:16px}strong{color:var(--strong)}.muted{color:var(--muted)}.faint{color:var(--faint)}.small{font-size:13px}.tiny{font-size:11px}.mono,code,pre{font-family:var(--mono)}code{font-size:.92em;color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.65;background:#0a0f16;border:1px solid var(--line);border-radius:12px;padding:16px;color:#c8d6e3}p code,li code{background:rgba(88,230,173,.07);padding:2px 5px;border-radius:5px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip-link{position:fixed;left:16px;top:-80px;z-index:200;background:var(--green);color:#08130e;padding:10px 16px;border-radius:8px}.skip-link:focus{top:16px}
+#readProgress{position:fixed;z-index:150;left:0;top:0;height:3px;background:var(--green);width:0;transition:width .25s ease}
+.topbar{height:66px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(13,17,24,.92);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.02em;color:var(--strong);white-space:nowrap}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--green);border-radius:9px;color:var(--green);font-family:var(--mono);font-size:13px;transform:rotate(-3deg)}.topbar-note{color:var(--faint);font-size:12px;border-left:1px solid var(--line);padding-left:16px}.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel-3);color:var(--ink);padding:9px 14px;font-size:13px;font-weight:650;text-decoration:none;transition:border-color .18s,background .18s,transform .18s}.btn:hover{border-color:var(--green);background:#202d3a}.btn:active{transform:translateY(1px)}.btn.primary{background:var(--green);border-color:var(--green);color:#07150f}.btn.primary:hover{background:#74efbd}.btn.ghost{background:transparent}.btn.small-btn{padding:6px 10px;font-size:12px}.btn.active{border-color:var(--green);color:var(--green)}.icon-btn{width:38px;padding:8px}.nav-toggle{display:none}
+.layout{display:grid;grid-template-columns:258px minmax(0,1fr);max-width:1540px;margin:0 auto}.sidebar{position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto;padding:25px 17px 30px;border-right:1px solid var(--line);background:var(--panel-2)}.side-label{font:10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:0 10px 12px}.nav-list{display:grid;gap:3px}.nav-item{width:100%;display:grid;grid-template-columns:31px 1fr 14px;align-items:center;gap:8px;text-align:left;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;line-height:1.35}.nav-item:hover{background:var(--panel-3);color:var(--ink)}.nav-item.current{background:var(--green-dim);color:var(--green)}.nav-num{font:10px var(--mono);color:var(--faint)}.nav-item.current .nav-num{color:var(--green)}.nav-check{font-size:11px;color:var(--green);opacity:0}.nav-check.seen{opacity:1}.side-card{margin:22px 7px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.side-card p{font-size:11px;color:var(--muted);margin:6px 0 0}.progress-track{height:4px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:10px}.progress-fill{height:100%;width:0;background:var(--green);transition:width .25s}.side-source{display:block;margin:17px 10px 0;font-size:11px;color:var(--blue);text-decoration:none}
+.main{min-width:0;padding:46px clamp(22px,4.5vw,68px) 30px}.chapter{max-width:1120px;margin:0 auto;animation:arrive .35s ease}.chapter[hidden]{display:none}@keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.chapter-head{margin-bottom:30px;max-width:860px}.eyebrow{display:flex;align-items:center;gap:10px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--green);margin-bottom:15px}.eyebrow:before{content:"";width:25px;height:1px;background:var(--green)}.deck{font-size:18px;line-height:1.6;color:var(--muted);max-width:780px}.paper-ref{display:inline-flex;gap:7px;align-items:center;margin-top:7px;color:var(--faint);font:11px var(--mono)}.paper-ref a{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end;margin-bottom:24px}.hero h1{max-width:760px}.hero h1 span{color:var(--green)}.hero-meta{border-left:2px solid var(--line-strong);padding-left:20px;color:var(--muted);font-size:13px}.hero-meta strong{display:block;color:var(--ink);margin-bottom:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}.card.flat{box-shadow:none}.card.lift{box-shadow:var(--shadow)}.card h3:last-child,.card p:last-child{margin-bottom:0}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}.card-head h3{margin:0}.badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 9px;color:var(--muted);font:10px var(--mono);letter-spacing:.04em;white-space:nowrap}.badge.green{color:var(--green);border-color:#285c4a;background:var(--green-dim)}.badge.blue{color:var(--blue);border-color:#294b6a;background:var(--blue-dim)}.badge.violet{color:var(--violet);border-color:#4c3b6d;background:var(--violet-dim)}.badge.amber{color:var(--amber);border-color:#624a28;background:var(--amber-dim)}
+.grid{display:grid;gap:16px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.aside{grid-template-columns:minmax(0,1.45fr) minmax(250px,.55fr)}.stack{display:grid;gap:16px}.section-block{margin-top:34px}.section-block>h3{display:flex;align-items:center;gap:10px}.section-block>h3:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.callout{border-left:3px solid var(--green);background:var(--green-dim);padding:18px 20px;border-radius:0 13px 13px 0;margin:20px 0}.callout.blue{border-color:var(--blue);background:var(--blue-dim)}.callout.amber{border-color:var(--amber);background:var(--amber-dim)}.callout p:last-child{margin-bottom:0}.big-idea{font-size:20px;line-height:1.5;color:var(--strong);letter-spacing:-.015em}.big-idea strong{color:var(--green)}
+.lab{background:var(--panel-2);border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;margin:20px 0}.lab-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--panel)}.lab-title{display:flex;align-items:center;gap:10px}.lab-title h3{font-size:15px;margin:0}.lab-index{font:10px var(--mono);color:var(--green);border:1px solid #2a5948;padding:3px 7px;border-radius:6px}.lab-body{padding:20px}.lab-footer{border-top:1px solid var(--line);padding:12px 18px;color:var(--muted);font-size:12px;background:#0f151f}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.control-label{font-size:11px;color:var(--muted);display:grid;gap:5px}.control-label input,.control-label select{background:var(--bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px}.readout{min-height:48px;display:flex;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:13px}.readout strong{color:var(--green);margin-right:7px}.step-dots{display:flex;gap:5px;align-items:center}.step-dot{width:17px;height:4px;border-radius:4px;background:var(--line-strong)}.step-dot.done{background:#397761}.step-dot.current{background:var(--green)}
+.sketch{display:block;width:100%;height:auto;min-height:180px;overflow:visible}.sketch text{font-family:var(--mono);fill:var(--ink)}.sketch .dim{fill:var(--muted)}.sketch .green-text{fill:var(--green)}.sketch .blue-text{fill:var(--blue)}.sketch .amber-text{fill:var(--amber)}.sketch .violet-text{fill:var(--violet)}.sketch .red-text{fill:var(--red)}
+.record{font:12px/1.75 var(--mono);background:#0b1119;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}.record-line{display:flex;gap:8px;align-items:baseline;min-width:max-content}.record-children{margin-left:13px;padding-left:13px;border-left:1px solid var(--line-strong)}.field-name{color:var(--blue)}.field-punct{color:var(--faint)}.string{color:var(--green)}.number{color:var(--amber)}.null{color:var(--faint);font-style:italic}.record-line.highlight>.field-name{color:var(--green);text-shadow:0 0 14px rgba(88,230,173,.35)}.schema-type{color:var(--faint);font-size:10px;margin-left:7px}.multiplicity{display:inline-block;min-width:14px;color:var(--violet)}.record-toggle{display:flex;gap:5px;margin-bottom:12px}
+.column-wall{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:10px}.column-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);padding:0}.column-card:hover,.column-card.selected{border-color:var(--green)}.column-card.selected{box-shadow:inset 0 0 0 1px var(--green)}.column-path{display:block;padding:10px 11px;border-bottom:1px solid var(--line);color:var(--blue);font:11px var(--mono);overflow-wrap:anywhere}.column-card table{width:100%;border-collapse:collapse;font:10px var(--mono)}.column-card th{color:var(--faint);font-weight:500;text-align:left;padding:6px 8px;background:#101721}.column-card td{padding:5px 8px;border-top:1px solid #202b39}.column-card tr.active td,.data tr.active td{background:var(--green-dim);color:var(--green)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table.data{border-collapse:collapse;width:100%;font-size:12px;min-width:560px}table.data th{text-align:left;color:var(--muted);font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--panel-3);padding:11px 13px}table.data td{padding:11px 13px;border-top:1px solid var(--line)}table.data tr:hover td{background:rgba(255,255,255,.015)}table.data td.num{font-family:var(--mono);color:var(--green)}
+.code-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px}.code-panel pre{max-height:530px;overflow:auto}.code-line{display:block;padding:0 5px;border-radius:3px}.code-line.active{background:var(--green-dim);color:var(--green)}
+.flow{display:flex;align-items:stretch;gap:8px;overflow:auto;padding-bottom:5px}.flow-node{min-width:135px;flex:1;border:1px solid var(--line-strong);border-radius:12px;padding:13px;background:var(--panel);position:relative}.flow-node.active{border-color:var(--green);background:var(--green-dim)}.flow-arrow{align-self:center;color:var(--faint);font-family:var(--mono)}.flow-node strong{display:block;font-size:12px;margin-bottom:5px}.flow-node span{font-size:11px;color:var(--muted)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}.compare>div{background:var(--panel);padding:19px}.compare h4{display:flex;align-items:center;gap:8px}.compare ul{margin:0;padding-left:17px;color:var(--muted);font-size:13px}.compare li{margin:7px 0}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.metric strong{display:block;font:24px var(--mono);color:var(--green);letter-spacing:-.05em}.metric span{font-size:11px;color:var(--muted)}.timeline{display:grid;gap:0}.timeline-item{display:grid;grid-template-columns:30px 1fr;gap:12px;position:relative;padding-bottom:21px}.timeline-item:before{content:"";position:absolute;left:13px;top:27px;bottom:0;width:1px;background:var(--line-strong)}.timeline-item:last-child:before{display:none}.timeline-dot{width:27px;height:27px;border:1px solid var(--line-strong);border-radius:50%;display:grid;place-items:center;color:var(--muted);font:10px var(--mono);background:var(--panel);z-index:1}.timeline-item.active .timeline-dot{border-color:var(--green);color:var(--green);background:var(--green-dim)}.timeline-item h4{margin:3px 0 4px}.timeline-item p{font-size:12px;color:var(--muted);margin:0}
+.query{font:12px/1.8 var(--mono);color:#c8d6e3}.query .keyword{color:var(--violet)}.query .fn{color:var(--blue)}.query .literal{color:var(--green)}
+.result-tree{font:12px/1.8 var(--mono);padding:15px;background:#0b1119;border-radius:12px;border:1px solid var(--line);min-height:160px}.result-tree .indent{padding-left:20px}.result-tree .key{color:var(--blue)}.result-tree .value{color:var(--green)}
+.phase-list{display:grid;gap:7px}.phase-item{display:flex;gap:10px;padding:9px 11px;border:1px solid transparent;border-radius:9px;color:var(--faint);font-size:12px}.phase-item.active{border-color:#2d5c4c;color:var(--green);background:var(--green-dim)}.phase-num{font-family:var(--mono);font-size:10px}.exec-wrap{overflow:auto}.exec-wrap svg{min-width:620px}.switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.switch input{accent-color:var(--green);width:16px;height:16px}
+.bar-compare{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;font-size:11px}.bar-track{height:12px;background:#0b1119;border-radius:8px;overflow:hidden}.bar-fill{height:100%;background:var(--blue);border-radius:8px}.bar-fill.green{background:var(--green)}.bar-fill.amber{background:var(--amber)}.bar-value{font-family:var(--mono);color:var(--muted);text-align:right}
+.note{padding:12px 14px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--muted);font-size:12px}.note strong{color:var(--ink)}.quote{font-size:20px;line-height:1.5;color:var(--strong);border-left:2px solid var(--violet);padding-left:18px}.ref-list{columns:2;column-gap:32px;padding-left:24px;color:var(--muted);font-size:11px;line-height:1.55}.ref-list li{break-inside:avoid;margin-bottom:10px;padding-left:4px}.ack{color:var(--muted);font-size:13px;line-height:1.8}.map-list{display:grid;gap:8px}.map-row{display:grid;grid-template-columns:1fr 30px 1fr;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px}.map-row .arrow{text-align:center;color:var(--green);font-family:var(--mono)}.map-row code{overflow-wrap:anywhere}
+.chapter-footer{max-width:1120px;margin:44px auto 0;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.footer-button{max-width:48%;text-align:left}.footer-button span{display:block;font-size:10px;color:var(--faint);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}.footer-button strong{font-size:13px}.page-foot{max-width:1120px;margin:28px auto 0;color:var(--faint);font-size:11px;display:flex;justify-content:space-between;gap:15px}.swipe-note{display:none}.kbd{border:1px solid var(--line-strong);border-radius:4px;padding:1px 5px;font:10px var(--mono);color:var(--muted)}.backdrop{display:none}
+@media(max-width:1050px){.grid.four{grid-template-columns:repeat(2,1fr)}.grid.aside{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.column-wall{grid-template-columns:repeat(2,1fr)}.metric-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.layout{display:block}.sidebar{position:fixed;z-index:130;left:0;top:0;height:100vh;width:275px;transform:translateX(-102%);transition:transform .22s;padding-top:70px;box-shadow:var(--shadow)}.sidebar.open{transform:none}.backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;border:0}.nav-toggle{display:inline-flex}.topbar{padding:0 15px}.topbar-note{display:none}.main{padding:32px 20px}.grid.three{grid-template-columns:1fr}.ref-list{columns:1}.focus-label{display:none}}
+@media(max-width:560px){.grid.two,.grid.four,.metric-grid{grid-template-columns:1fr}.column-wall{grid-template-columns:1fr}.compare{grid-template-columns:1fr}.hero h1{font-size:40px}.deck{font-size:16px}.main{padding:28px 15px}.lab-body{padding:14px}.lab-head{align-items:flex-start}.top-actions .pdf-action{display:none}.chapter-footer{margin-top:30px}.bar-row{grid-template-columns:100px 1fr 52px}.map-row{grid-template-columns:1fr;gap:4px}.map-row .arrow{transform:rotate(90deg)}.page-foot{display:block}.swipe-note{display:block;color:var(--muted);font-size:11px;margin:8px 0}.card{padding:17px}.record{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="readProgress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to the paper</a>
+<header class="topbar">
+  <button class="btn ghost icon-btn nav-toggle" id="navToggle" aria-label="Open chapter list" aria-expanded="false">☰</button>
+  <div class="brand"><span class="brand-mark">D/</span> Dremel, unfolded</div>
+  <span class="topbar-note">A visual field guide to the 2010 paper</span>
+  <div class="top-actions">
+    <button class="btn ghost small-btn" id="focusMode" title="Hide the chapter rail"><span class="focus-label">Focus mode</span><span aria-hidden="true">◫</span></button>
+    <a class="btn ghost small-btn pdf-action" href="https://research.google/pubs/archive/36632.pdf" target="_blank" rel="noopener">Paper PDF ↗</a>
+  </div>
+</header>
+<div class="layout" id="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="side-source" style="margin-top:0;margin-bottom:18px" href="../">← All paper explainers</a>
+  <div class="side-label">The paper, in order</div>
+  <nav class="nav-list" id="navList" aria-label="Paper sections"></nav>
+  <div class="side-card">
+    <span class="tiny mono faint">YOUR READING TRAIL</span>
+    <div class="progress-track"><div class="progress-fill" id="sideProgress"></div></div>
+    <p><span id="visitedCount">1</span> of <span id="totalCount">13</span> sections opened. Saved in this browser.</p>
+  </div>
+  <a class="side-source" href="https://research.google/pubs/archive/36632.pdf" target="_blank" rel="noopener">Original VLDB paper · 10 pages ↗</a>
+</aside>
+<button class="backdrop" id="backdrop" aria-label="Close chapter list"></button>
+<main class="main" id="main">
+
+<section class="chapter" data-id="start" data-num="00" data-title="The whole idea" data-short="The 60-second mental model">
+  <div class="hero">
+    <div><div class="eyebrow">Dremel · VLDB 2010</div><h1>A trillion rows.<br><span>A few seconds.</span></h1></div>
+    <div class="hero-meta"><strong>Sergey Melnik et al. · Google · 2010</strong>A visual, hands-on tour for engineers who know tables but are new to nested data. One idea per chapter; no Dremel background needed.<br><br><span class="mono tiny">13 CHAPTERS · 8 INTERACTIVE LABS · 10-PAGE PAPER</span></div>
+  </div>
+  <div class="card lift">
+    <svg class="sketch" id="heroSketch" viewBox="0 0 900 310" role="img" aria-labelledby="heroSketchTitle heroSketchDesc"><title id="heroSketchTitle">Dremel's central idea</title><desc id="heroSketchDesc">A nested record is shredded into separate column stripes. A query reads only selected stripes and returns an answer.</desc></svg>
+    <p class="sr-only">The diagram shows three stages. First, a nested Document record with DocId, Name, Language, Code, and Url. Second, separate columns for DocId, Code, Url, plus repetition and definition levels. Third, a query that reads only Code and returns a count. The central idea is to split values by field while retaining enough structural information to rebuild the record.</p>
+    <div class="readout"><strong>The whole trick</strong><span>Keep the data nested. Store its leaf values by column. Carry just enough structural metadata to put the record back together.</span></div>
+  </div>
+  <noscript><p class="callout">JavaScript is required for the chapter navigation and interactive labs. You can still open the original paper with the “Paper PDF” link above.</p></noscript>
+  <div class="callout"><div class="big-idea">Dremel writes each field's values into its own column, called <strong>column-striped storage</strong>, and uses a <strong>tree of servers</strong> to answer queries in parallel. The first idea reduces bytes read; the second uses thousands of machines at once.</div></div>
+  <div class="grid four section-block">
+    <article class="card"><span class="badge green">01 · SHRED</span><h2 style="margin-top:14px;font-size:20px">Split by field</h2><p class="small muted">All values of <code>Name.Language.Code</code> sit together, away from fields the query does not need.</p></article>
+    <article class="card"><span class="badge blue">02 · REMEMBER</span><h3 style="margin-top:14px">Keep the shape</h3><p class="small muted">A repetition level says where a value repeated. A definition level says how much of its path exists.</p></article>
+    <article class="card"><span class="badge violet">03 · FAN OUT</span><h3 style="margin-top:14px">Ask in parallel</h3><p class="small muted">A serving tree rewrites the query downward, then combines partial aggregates on the way up.</p></article>
+    <article class="card"><span class="badge amber">04 · SKIP WORK</span><h3 style="margin-top:14px">Read less</h3><p class="small muted">Query iterators scan columns in lockstep, often bypassing full record assembly entirely.</p></article>
+  </div>
+  <div class="section-block grid aside">
+    <div class="card"><h3>Your shortest path through the paper</h3><div class="timeline">
+      <div class="timeline-item active"><div class="timeline-dot">1</div><div><h4>See the nested record</h4><p>Section 3 gives you the paper's two example records.</p></div></div>
+      <div class="timeline-item"><div class="timeline-dot">2</div><div><h4>Shred it, then rebuild it</h4><p>Section 4 is the heart of the paper and Parquet's direct inheritance.</p></div></div>
+      <div class="timeline-item"><div class="timeline-dot">3</div><div><h4>Run a distributed query</h4><p>Section 6 connects the storage idea to web-scale execution.</p></div></div>
+      <div class="timeline-item"><div class="timeline-dot">4</div><div><h4>Cross the Parquet bridge</h4><p>The final chapter maps the 2010 vocabulary to today's Parquet files.</p></div></div>
+    </div></div>
+    <div class="card"><h3>Two buttons worth pressing</h3><p class="small muted">Every lab is deterministic and runs locally. Nothing is uploaded.</p><div class="controls"><button class="btn primary" data-go="storage">Try the column lab →</button><button class="btn" data-go="execution">Watch a distributed query</button></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><p class="tiny muted">Keyboard: <span class="kbd">←</span> <span class="kbd">→</span> change chapter. Labs use ordinary buttons and sliders.</p></div>
+  </div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf" target="_blank" rel="noopener">Dremel: Interactive Analysis of Web-Scale Datasets</a>, PVLDB 3(1), 2010 · Abstract and §1</div>
+</section>
+
+<section class="chapter" data-id="intro" data-num="01" data-title="Introduction" data-short="Why Dremel had to exist" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 1 · Introduction</div><h1>Why not just run a database?</h1><p class="deck">The paper starts with two pressures: analytical answers need to feel immediate, and the data does not fit neatly into flat relational tables.</p></div>
+  <div class="grid aside">
+    <div class="card"><h2 style="font-size:20px">Interactive changes the workflow</h2><p class="muted">Fast answers support exploration, monitoring, customer support, prototyping, pipeline debugging, and other tasks where waiting breaks the train of thought.</p><div class="callout blue"><p><strong>Scale intuition from §1</strong></p><p class="small">Reading one terabyte of compressed data in one second from commodity disks would require <strong>tens of thousands of disks</strong>. CPU-heavy queries can likewise need thousands of cores.</p></div><p class="small muted">Dremel runs on shared commodity clusters. Machines vary, workers can be preempted, and a single slow worker can hold up the answer. Fault tolerance and straggler handling are therefore part of the query engine, not an operational afterthought.</p></div>
+    <div class="card"><h3>The data is naturally nested</h3><p class="small muted">Programming-language structures, protocol messages, and structured documents are trees. Normalizing and recombining them at web scale is often prohibitive.</p><div class="record"><div class="record-line"><span class="field-name">Document</span></div><div class="record-children"><div class="record-line"><span class="field-name">DocId</span><span class="field-punct">:</span><span class="number">10</span></div><div class="record-line"><span class="field-name">Name</span><span class="multiplicity">[ ]</span></div><div class="record-children"><div class="record-line"><span class="field-name">Language</span><span class="multiplicity">[ ]</span></div><div class="record-children"><div class="record-line"><span class="field-name">Code</span><span class="field-punct">:</span><span class="string">'en-us'</span></div></div><div class="record-line"><span class="field-name">Url</span><span class="field-punct">:</span><span class="string">'http://A'</span></div></div></div></div><p class="tiny muted" style="margin-top:12px">One document can contain many names; each name can contain many languages.</p></div>
+  </div>
+  <div class="section-block"><h3>Dremel complements MapReduce</h3><div class="compare"><div><h4><span class="badge">MapReduce</span> General batch computation</h4><ul><li>Long-running, general-purpose jobs</li><li>Excellent for large transformations and pipelines</li><li>Can produce the datasets Dremel later explores</li><li>Also benefits from columnar input</li></ul></div><div><h4><span class="badge green">Dremel</span> Interactive ad hoc queries</h4><ul><li>Executes SQL-like queries natively, not as MapReduce jobs</li><li>Focuses on read-only nested data and one-pass aggregations</li><li>Often analyzes MapReduce output in seconds</li><li>Not presented as a replacement for MapReduce</li></ul></div></div></div>
+  <div class="section-block grid two"><div class="card"><h3>Three ideas, borrowed and combined</h3><div class="timeline"><div class="timeline-item active"><div class="timeline-dot">1</div><div><h4>Serving trees from web search</h4><p>Push a request down a tree; aggregate replies on the way back.</p></div></div><div class="timeline-item active"><div class="timeline-dot">2</div><div><h4>A SQL-like nested query language</h4><p>Express ad hoc analysis without translating into a MapReduce pipeline.</p></div></div><div class="timeline-item active"><div class="timeline-dot">3</div><div><h4>Column-striped storage</h4><p>Read less secondary storage and compress repeated values cheaply.</p></div></div></div></div><div class="card"><h3>What “in situ” means</h3><p class="small muted">Dremel reads data where it already lives: in a distributed file system such as GFS, or another storage layer such as Bigtable.</p><p class="small"><strong>No load-the-database phase.</strong> Files can also be copied, permissioned, and selected with ordinary data-management tools.</p><p class="tiny muted">Dremel was in production at Google from 2006, with deployments ranging from tens to thousands of nodes.</p></div></div>
+  <div class="section-block card"><h3>Where Google used it</h3><div class="grid four small muted"><span>Crawled web documents</span><span>Android Market installs</span><span>Product crash reports</span><span>Google Books OCR</span><span>Spam analysis</span><span>Map-tile debugging</span><span>Bigtable tablet migrations</span><span>Distributed build tests</span><span>Disk I/O statistics</span><span>Data-center monitoring</span><span>Code symbols and dependencies</span></div></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=1" target="_blank" rel="noopener">§1, pp. 1–2</a> · The paper lists four contributions: nested columns, query language, execution trees, and experiments.</div>
+</section>
+
+<section class="chapter" data-id="background" data-num="02" data-title="Background" data-short="How Dremel fits into a pipeline" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 2 · Background</div><h1>A fast question inside a larger pipeline</h1><p class="deck">Alice's workflow shows why Dremel is a companion to batch processing. A MapReduce job creates a dataset; Dremel makes its results explorable.</p></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 01</span><h2 style="font-size:15px;margin:0">Follow Alice's analysis</h2></div><div class="controls"><button class="btn small-btn" id="alicePrev">← Prev</button><button class="btn small-btn" id="alicePlay">Play</button><button class="btn small-btn" id="aliceNext">Next →</button></div></div><div class="lab-body"><div class="flow" id="aliceFlow"></div><div class="readout" id="aliceReadout" style="margin-top:16px" aria-live="polite"></div></div><div class="lab-footer">The scenario is from §2. The SQL is the paper's example; the surrounding tools are interoperating components, not stages inside Dremel.</div></div>
+  <div class="section-block grid two"><div class="card"><h3>Ingredient 1 · A common storage layer</h3><p class="small muted">GFS provides replicated distributed storage. Dremel can query data in place, avoiding a time-consuming database load.</p><p class="small"><strong>Why this matters:</strong> an analytical workflow can produce dozens of MapReduce outputs before a traditional database finishes loading one.</p></div><div class="card"><h3>Ingredient 2 · A shared storage format</h3><p class="small muted">MapReduce, Sawzall, FlumeJava, and Dremel can all benefit when the same columnar nested representation is understood across tools.</p><p class="small"><strong>The hard part:</strong> column stores existed for flat relations. Dremel had to preserve a tree while physically transposing it.</p></div></div>
+  <div class="section-block card"><h3>Record-wise or column-wise?</h3><p class="small muted">Both layouts below hold the same nested records. Choose a field to see what a selective read must touch.</p><div class="controls" id="layoutFieldButtons" style="margin-bottom:16px"></div><div class="grid two"><div class="card flat" id="recordLayout"></div><div class="card flat" id="columnLayout"></div></div></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=2" target="_blank" rel="noopener">§2 and Figure 1, p. 2</a></div>
+</section>
+
+<section class="chapter" data-id="model" data-num="03" data-title="Data model" data-short="Nested records, precisely" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 3 · Data model</div><h1>A record is a tree with a contract</h1><p class="deck">Protocol Buffers supply strongly typed nested records. A schema says which fields may repeat, which may disappear, and which must appear exactly once.</p></div>
+  <div class="grid three"><div class="card"><span class="badge green">required</span><p class="small muted" style="margin-top:12px">Exactly one occurrence. It does not add to the definition level.</p></div><div class="card"><span class="badge violet">optional ?</span><p class="small muted" style="margin-top:12px">Zero or one occurrence. Its presence contributes one definition level.</p></div><div class="card"><span class="badge blue">repeated *</span><p class="small muted" style="margin-top:12px">Zero or more ordered occurrences. It contributes both definition and repetition structure.</p></div></div>
+  <div class="section-block grid aside">
+    <div class="card"><div class="card-head"><h2 style="font-size:20px;margin:0">The paper's Document schema</h2><span class="badge">Figure 2</span></div><pre>message Document {
+  required int64 DocId;
+  optional group Links {
+    repeated int64 Backward;
+    repeated int64 Forward;
+  }
+  repeated group Name {
+    repeated group Language {
+      required string Code;
+      optional string Country;
+    }
+    optional string Url;
+  }
+}</pre><p class="tiny muted">Atomic types include integers, floating-point numbers, and strings. Full paths use dotted notation: <code>Name.Language.Code</code>.</p></div>
+    <div class="card"><div class="card-head"><h3>Two sample records</h3><div class="record-toggle"><button class="btn small-btn active" data-record="r1">r1</button><button class="btn small-btn" data-record="r2">r2</button></div></div><div class="record" id="recordViewer"></div></div>
+  </div>
+  <div class="section-block grid two"><div class="card"><h3>Why assembly speed matters</h3><p class="small muted">On the wire, field values are laid out sequentially as they occur. Generated bindings let C++, Java, and other languages exchange the same records.</p><p class="small">If storage is columnar but downstream tools expect records, Dremel must reassemble selected fields quickly for MapReduce and friends.</p></div><div class="card"><h3>The path is the address</h3><p class="small muted">A leaf field is identified by its full schema path. That path determines:</p><ul class="small muted"><li>which column stores the value;</li><li>the maximum repetition level;</li><li>the maximum definition level;</li><li>which enclosing records must be reopened during assembly.</li></ul></div></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=2" target="_blank" rel="noopener">§3 and Figure 2, pp. 2–3</a></div>
+</section>
+
+<section class="chapter" data-id="storage" data-num="04" data-title="Nested columnar storage" data-short="The heart of Dremel" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 4 · The central idea</div><h1>Take the tree apart without losing it</h1><p class="deck">Values alone are ambiguous. Two numbers travel beside them: repetition levels preserve where values repeated; definition levels preserve which optional or repeated ancestors exist.</p></div>
+  <div class="grid two"><div class="card"><span class="badge blue">r · repetition level</span><h2 style="font-size:20px;margin-top:14px">“Where did this repeat?”</h2><p class="small muted">A <strong>leaf</strong> is a field that holds a value, not more fields. <strong>Depth</strong> counts the named steps from Document to that leaf. In <code>Name.Language.Code</code>, Name is depth 1 and Language is depth 2.</p><p class="small"><code>r=0</code> starts a record. <code>r=1</code> starts a new Name. <code>r=2</code> starts a new Language inside the same Name.</p><button class="btn small-btn" data-go="model">See the record in §3</button></div><div class="card"><span class="badge violet">d · definition level</span><h3 style="margin-top:14px">“How much of the path exists?”</h3><p class="small muted">Count the optional or repeated fields on the path that are actually present. Required fields do not count. <strong>Optional</strong> means a field may be absent; <strong>repeated</strong> means it may occur more than once.</p><p class="small">For Country, <code>d=3</code> means Name, Language, and Country are all present. A Country NULL with <code>d=2</code> means Name and Language exist, but Country does not.</p><button class="btn small-btn" data-go="model">See the record in §3</button></div></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 02 · FIG. 3</span><h3>The complete column-striped sample</h3></div><span class="badge green">r1 + r2</span></div><div class="lab-body"><p class="small muted">Each card is one leaf-field column. <code>∅</code> is a logical NULL shown for readability; the paper derives NULLs from definition levels instead of storing them as values.</p><div class="column-wall" id="columnWall"></div><div class="readout" id="columnInspect" style="margin-top:14px" aria-live="polite"><strong>Inspect a column</strong><span>Select any card above to see its maximum levels and structural role. Lab 03 stays on Code.</span></div></div><div class="lab-footer">Click a column to inspect it. In the Code column, read the r sequence <strong>0, 2, 1</strong> across r1: new record → repeated Language → repeated Name.</div></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 03 · §4.1</span><h3>Read the levels, one value at a time</h3></div><div class="controls"><button class="btn small-btn" id="levelPrev">← Prev</button><button class="btn small-btn" id="levelPlay">Play</button><button class="btn small-btn" id="levelNext">Next →</button></div></div><div class="lab-body"><div class="grid aside"><div><div id="levelColumnDetail"></div><label class="control-label" for="levelRange" style="margin-top:14px">Drag to a Code value (1–5)</label><input id="levelRange" type="range" min="0" max="4" value="0" step="1" aria-label="Code column value" style="width:100%;accent-color:var(--green);margin-top:7px"></div><div><div class="readout" id="levelReadout" aria-live="polite"></div><div class="note" style="margin-top:12px"><strong>Definition-level shortcut</strong><br>A value is NULL when <code>d</code> is smaller than the number of optional + repeated fields on its full path.</div></div></div></div><div class="lab-footer">This walkthrough uses <code>Name.Language.Code</code>. Its maximum definition level is 2 because Name and Language are optional-or-repeated; required Code is not counted.</div></div>
+  <div class="section-block"><h3>4.2 · Splitting records into columns</h3><div class="grid aside"><div class="card"><h4>A tree of field writers</h4><p class="small muted">The writer tree mirrors the schema. Each writer accumulates levels and values for its field. Writers update only when their own data arrives.</p><p class="small">A child inherits levels from its parent and synchronizes lazily using parent version numbers. That avoids pushing state through thousands of absent fields in sparse records.</p><div class="note"><strong>Lossless empty structures</strong><br>Some non-leaf fields need stripes containing levels but no non-NULL values, so even empty subrecords survive a round trip.</div></div><div class="card"><h4>How the levels are stored</h4><ul class="small muted"><li>Each column is split into blocks.</li><li>Blocks contain compressed values plus repetition and definition levels.</li><li>Levels are packed into only as many bits as their maxima require.</li><li>Levels are omitted when implied: DocId needs none; <code>d=0</code> implies <code>r=0</code>.</li><li>NULL values are not stored explicitly.</li></ul></div></div></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 04 · §4.2</span><h3>DissectRecord, as a writer would see it</h3></div><div class="controls"><button class="btn small-btn" id="shredPrev">← Prev</button><button class="btn small-btn" id="shredPlay">Play</button><button class="btn small-btn" id="shredNext">Next →</button></div></div><div class="lab-body"><div class="grid three"><div><h4 class="tiny muted">INPUT PATH</h4><div class="record" id="shredRecord"></div></div><div><h4 class="tiny muted">WRITER STATE</h4><div class="readout" id="shredState" style="display:block"></div><div class="note" style="margin-top:10px"><code>seenFields</code> tracks fields already encountered at this record level. Seeing one again sets the repetition level to that field's tree depth.</div></div><div><h4 class="tiny muted">EMITTED STRIPE EVENTS</h4><div class="record" id="shredEvents"></div></div></div><div class="step-dots" id="shredDots" style="margin-top:16px"></div></div><div class="lab-footer">The full recursive procedure is in Appendix A. This lab follows the Code path through r1 and shows the writer decisions behind the levels. <button class="btn small-btn" data-go="appendix">Open Appendix A</button></div></div>
+  <div class="section-block"><h3>4.3 · Reassembling records with a finite state machine</h3><p class="muted">A finite state machine (FSM) is a small controller whose states are field readers. After each value, the next repetition level chooses the transition. The machine opens and closes nested records until the selected structure is rebuilt.</p></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 05 · FIG. 5</span><h3>Rebuild DocId + Name.Language.Country</h3></div><div class="controls"><button class="btn small-btn" id="assemblyPrev">← Prev</button><button class="btn small-btn" id="assemblyPlay">Play</button><button class="btn small-btn" id="assemblyNext">Next →</button></div></div><div class="lab-body"><div class="grid aside"><div><svg class="sketch" id="fsmSketch" viewBox="0 0 600 180" role="img" aria-label="Two field readers connected by repetition-level transitions"></svg><div class="readout" id="assemblyReadout" aria-live="polite"></div></div><div><h4 class="tiny muted">OUTPUT RECORDS</h4><div class="result-tree" id="assemblyOutput"></div></div></div><div class="step-dots" id="assemblyDots" style="margin-top:16px"></div></div><div class="lab-footer">The enclosing structure survives even when only two leaf fields are selected. This preserves positional meaning such as the second Name's first Language.</div></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=3" target="_blank" rel="noopener">§4 and Figures 3–5, pp. 3–4</a> · Algorithms continue in Appendices A–C. <button class="btn small-btn" data-go="parquet">See the Parquet bridge →</button></div>
+</section>
+
+<section class="chapter" data-id="language" data-num="05" data-title="Query language" data-short="SQL that understands nesting" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 5 · Query language</div><h1>No record constructors. Still a nested result.</h1><p class="deck">Each query consumes and produces a nested table plus its schema. Selection prunes branches, projection chooses values, and WITHIN computes aggregates inside a subrecord.</p></div>
+  <div class="grid aside"><div class="card"><div class="card-head"><h2 style="font-size:20px;margin:0">The paper's query</h2><span class="badge">Figure 6</span></div><pre class="query"><span class="keyword">SELECT</span> DocId <span class="keyword">AS</span> Id,
+  <span class="fn">COUNT</span>(Name.Language.Code) <span class="keyword">WITHIN</span> Name <span class="keyword">AS</span> Cnt,
+  Name.Url + <span class="literal">','</span> + Name.Language.Code <span class="keyword">AS</span> Str
+<span class="keyword">FROM</span> t
+<span class="keyword">WHERE</span> <span class="fn">REGEXP</span>(Name.Url, <span class="literal">'^http'</span>) <span class="keyword">AND</span> DocId &lt; <span class="literal">20</span>;</pre></div><div class="card"><h3>Output schema is inferred</h3><pre>message QueryResult {
+  required int64 Id;
+  repeated group Name {
+    optional uint64 Cnt;
+    repeated group Language {
+      optional string Str;
+    }
+  }
+}</pre><p class="tiny muted">A scalar expression emits at the nesting level of its most-repeated input. <code>Url + Code</code> therefore emits inside Language.</p></div></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 06</span><h3>Evaluate the query by pruning the tree</h3></div><div class="controls"><button class="btn small-btn" id="queryPrev">← Prev</button><button class="btn small-btn" id="queryPlay">Play</button><button class="btn small-btn" id="queryNext">Next →</button></div></div><div class="lab-body"><div class="phase-list" id="queryPhases"></div><div class="grid two" style="margin-top:16px"><div><h4 class="tiny muted">WHAT THE OPERATOR DOES</h4><div class="readout" id="queryReadout" style="display:block;min-height:130px" aria-live="polite"></div></div><div><h4 class="tiny muted">FINAL RESULT · t1</h4><div class="result-tree" id="queryResult"></div></div></div></div><div class="lab-footer">Selection keeps Name branches with an HTTP URL and DocId below 20. Within-record aggregation counts Code separately inside each surviving Name.</div></div>
+  <div class="section-block grid three"><div class="card"><h4>Selection = prune</h4><p class="small muted">The WHERE clause removes branches that do not satisfy its conditions. It does not flatten the surviving tree.</p></div><div class="card"><h4>Projection = emit at a level</h4><p class="small muted">Each expression lands at the level of its most-repeated input field, preserving the surrounding structure.</p></div><div class="card"><h4>WITHIN = aggregate per subrecord</h4><p class="small muted"><code>WITHIN Name</code> computes one Cnt for each Name, rather than one count for the entire table.</p></div></div>
+  <p class="small muted section-block">The language also supports nested subqueries, inter- and intra-record aggregation, top-k, joins, and user-defined functions. The paper intentionally leaves a formal algebraic specification for future work.</p>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=4" target="_blank" rel="noopener">§5 and Figure 6, pp. 4–5</a></div>
+</section>
+
+<section class="chapter" data-id="execution" data-num="06" data-title="Query execution" data-short="A tree made of query rewrites" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 6 · Query execution</div><h1>The query goes down. Partial answers come up.</h1><p class="deck">Dremel borrows the serving-tree pattern from distributed search. Each level rewrites an aggregate into smaller scans and combines the returned partial groups.</p></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 07</span><h2 style="font-size:15px;margin:0">Run SELECT A, COUNT(B) GROUP BY A</h2></div><div class="controls"><label class="control-label">Tree shape<select id="treeDepth"><option value="2">2 levels · 1:2900</option><option value="3" selected>3 levels · 1:100:2900</option><option value="4">4 levels · 1:10:100:2900</option></select></label><label class="switch"><input type="checkbox" id="stragglerToggle"> Slow tablet</label><button class="btn primary small-btn" id="execRun">Run query</button><button class="btn small-btn" id="execReset">Reset</button></div></div><div class="lab-body"><div class="exec-wrap"><svg class="sketch" id="execSketch" viewBox="0 0 900 350" role="img" aria-label="Dremel serving tree executing an aggregation query"></svg><p class="swipe-note">Swipe the diagram sideways to see all server levels.</p></div><div class="grid two"><div class="readout" id="execReadout" aria-live="polite"><strong>Ready</strong><span>Choose a topology, then run the aggregation.</span></div><div class="phase-list" id="execPhases"></div></div><div class="note" style="margin-top:12px">The drawing shows a few representative intermediate and leaf nodes. The selected topology labels show the paper's actual experimental shapes. Partial results are symbolic, not benchmark data.</div></div><div class="lab-footer">Leaves scan horizontal partitions called <strong>tablets</strong>. Intermediate servers sum partial counts; the root returns the final groups.</div></div>
+  <div class="section-block grid two"><div class="card"><h3>The rewrite at the root</h3><pre>SELECT A, SUM(c)
+FROM (R1_1 UNION ALL ... UNION ALL R1_n)
+GROUP BY A</pre><p class="small muted">Each child returns:</p><pre>R1_i = SELECT A, COUNT(B) AS c
+       FROM T1_i GROUP BY A</pre><p class="tiny muted">Every serving level repeats the pattern until leaf scans run in parallel.</p></div><div class="card"><h3>Why a tree?</h3><p class="small muted">A root receiving thousands of partial group-by results can become a near-sequential aggregation bottleneck.</p><p class="small">Intermediate servers perform <strong>parallel aggregation</strong>. This matters most when a query returns many groups.</p><div class="note"><strong>Best fit</strong><br>Small and medium aggregate results. Large aggregations and other query classes may need mechanisms from parallel databases or MapReduce.</div></div></div>
+  <div class="section-block"><h3>The dispatcher is the tail-latency manager</h3><div class="grid three"><div class="card"><h4>Schedule and balance</h4><p class="small muted">Priorities and load balancing matter because many users share the same Dremel instance.</p></div><div class="card"><h4>Redispatch slow work</h4><p class="small muted">A per-tablet processing-time histogram reveals outliers. A slow tablet is scheduled on another server, possibly more than once.</p></div><div class="card"><h4>Read replicas asynchronously</h4><p class="small muted">Blocks are prefetched asynchronously; the read-ahead cache typically reached a <strong>95% hit rate</strong>. Unreachable replicas fail over to another copy.</p></div></div></div>
+  <div class="lab"><div class="lab-head"><div class="lab-title"><span class="lab-index">LAB 08 · §6</span><h3>Slots, tablets, and the last few percent</h3></div></div><div class="lab-body"><div class="grid two"><div><h4 class="tiny muted">SLOT CALCULATOR</h4><div class="grid two"><label class="control-label">Leaf servers<input id="slotServers" type="number" min="1" value="3000"></label><label class="control-label">Threads per leaf<input id="slotThreads" type="number" min="1" value="8"></label><label class="control-label">Tablets<input id="slotTablets" type="number" min="1" value="100000"></label></div><div class="readout" id="slotReadout" style="margin-top:12px"></div></div><div><h4 class="tiny muted">MINIMUM SCAN BEFORE RETURNING</h4><input id="scanPercent" type="range" min="90" max="100" value="100" aria-label="Minimum percentage of tablets to scan before returning" style="width:100%;accent-color:var(--green)"><div class="readout" id="scanReadout" style="margin-top:12px"></div><p class="tiny muted">This control explains the trade-off; it does not predict latency. The paper specifically mentions 98% instead of 100% as a possible speedup when approximate answers are acceptable.</p></div></div></div><div class="lab-footer">Top-k and count-distinct may also use approximate one-pass algorithms. Some accuracy can be traded for a much earlier answer.</div></div>
+  <div class="section-block card"><h3>Queries can bypass record assembly</h3><p class="small muted">For select-project-aggregate queries, iterators scan input columns in lockstep. Optimized, type-specific code evaluates scalar functions and emits results annotated with the correct repetition and definition levels.</p><p class="small" style="margin-bottom:0"><strong>No intermediate row objects are required.</strong> This avoids two costs the experiments show can each approach the cost of reading the data.</p></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=4" target="_blank" rel="noopener">§6 and Figure 7, pp. 4–5</a> · Appendix D gives the scan algorithm.</div>
+</section>
+
+<section class="chapter" data-id="experiments" data-num="07" data-title="Experiments" data-short="What the authors measured" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 7 · Experiments</div><h1>Evidence from Google's production clusters</h1><p class="deck">The authors tested on shared clusters during regular business operation, mostly averaging five runs. These are the paper's 2010 measurements, not benchmarks reproduced in this playground.</p></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Table</th><th>Records</th><th>Compressed, unreplicated</th><th>Fields</th><th>Data center</th><th>Replication</th></tr></thead><tbody>
+    <tr><td><strong>T1</strong></td><td>85 billion</td><td>87 TB</td><td>270</td><td>A</td><td>3×</td></tr>
+    <tr><td><strong>T2</strong></td><td>24 billion</td><td>13 TB</td><td>530</td><td>A</td><td>3×</td></tr>
+    <tr><td><strong>T3</strong></td><td>4 billion</td><td>70 TB</td><td>1,200</td><td>A</td><td>3×</td></tr>
+    <tr><td><strong>T4</strong></td><td>1+ trillion</td><td>105 TB</td><td>50</td><td>B</td><td>3×</td></tr>
+    <tr><td><strong>T5</strong></td><td>1+ trillion</td><td>20 TB</td><td>30</td><td>B</td><td>2×</td></tr>
+  </tbody></table></div><p class="swipe-note">Swipe the table sideways to see every column.</p>
+  <p class="tiny muted" style="margin-top:9px">Figure 8. Tables contained 100K–800K tablets. Uncompressed and unreplicated, the datasets occupied about a petabyte.</p>
+  <div class="section-block grid aside"><div class="card"><div class="card-head"><h2 style="font-size:20px;margin:0">7.1 · One local disk</h2><span class="badge">300K rows</span></div><svg class="sketch" id="localSketch" viewBox="0 0 620 270" role="img" aria-label="Conceptual plot of read time growing with selected fields"></svg><p class="tiny muted">The curve shapes are illustrative, not digitized measurements. The measured conclusions are below.</p></div><div class="card"><h3>What changed with field count?</h3><div class="metric-grid" style="grid-template-columns:1fr 1fr"><div class="metric"><strong>1 GB</strong><span>T1 fragment on local disk</span></div><div class="metric"><strong>375 MB</strong><span>compressed columnar size</span></div><div class="metric"><strong>70 MB/s</strong><span>disk read bandwidth</span></div><div class="metric"><strong>30</strong><span>runs averaged per point</span></div></div><ul class="small muted" style="margin-top:18px"><li>A few columns: roughly an <strong>order-of-magnitude</strong> gain.</li><li>Columnar retrieval grew <strong>linearly</strong> with fields read.</li><li>Assembly and parsing could each approach the read cost.</li><li>Record storage often became competitive at <strong>dozens of fields</strong>, but the crossover varied.</li></ul></div></div>
+  <div class="section-block card"><h3>7.2 · MapReduce and Dremel: same query, different data access</h3><p class="small"><code>Q1: SELECT SUM(CountWords(txtField)) / COUNT(*) FROM T1</code> · 85 billion records · 3,000 workers or nodes</p><div class="grid three"><div class="metric"><strong>87 TB</strong><span>read by MapReduce on records</span></div><div class="metric"><strong>~0.5 TB</strong><span>read by either columnar path</span></div><div class="metric"><strong>10× + 10×</strong><span>hours → minutes → seconds</span></div></div><div class="callout amber"><strong>Read “10× + 10×” as the authors' qualitative orders of magnitude.</strong><p class="small" style="margin-top:8px">MapReduce gained about an order of magnitude by switching to columns, from hours to minutes. Dremel gained about another, from minutes to seconds.</p></div></div>
+  <div class="section-block"><h3>7.3 · Serving-tree depth</h3><div class="grid two"><div class="card"><h4>Q2 · A few hundred groups</h4><pre>SELECT country, SUM(item.amount)
+FROM T2 GROUP BY country</pre><p class="small muted">Reads roughly <strong>60 GB</strong>. With three levels (<code>1:100:2900</code>), it runs in <strong>3 seconds</strong>; a fourth level adds little.</p></div><div class="card"><h4>Q3 · About 1.1 million groups</h4><pre>SELECT domain, SUM(item.amount)
+FROM T2
+WHERE domain CONTAINS '.net'
+GROUP BY domain</pre><p class="small muted">Reads about <strong>180 GB</strong>. Moving from three to four levels (<code>1:10:100:2900</code>) roughly <strong>halves</strong> execution time. At two levels, root aggregation is off the chart.</p></div></div><p class="small muted" style="margin-top:12px">Leaf count stays fixed at 2,900, so cumulative scan speed is comparable. Large aggregations benefit more from the extra parallel aggregation level.</p></div>
+  <div class="section-block grid three"><div class="card"><span class="badge">Per-tablet latency</span><h3 style="margin-top:14px">The middle is fast</h3><p class="small muted">For one Q2/Q3 run, <strong>99%</strong> of tablets finish under <strong>1 second</strong> for Q2 and under <strong>2 seconds</strong> for Q3.</p><p class="tiny muted">Time starts when scheduled into a leaf slot, excluding queue wait.</p></div><div class="card"><span class="badge violet">Within one record</span><h3 style="margin-top:14px">13 GB out of 70 TB</h3><p class="small muted">Q4 compares sums of two differently repeating paths within each record. It reads <strong>13 GB</strong> and completes in <strong>15 seconds</strong>.</p><p class="tiny muted">Only the needed stripes are touched.</p></div><div class="card"><span class="badge blue">Near-linear scale</span><h3 style="margin-top:14px">1,000 → 4,000 nodes</h3><p class="small muted">Q5 scans <strong>4.2 TB</strong> on a trillion-row table. Total CPU stays near <strong>300K seconds</strong> while user-perceived time falls near-linearly.</p></div></div>
+  <div class="section-block grid aside"><div class="card"><h3>7.7 · Stragglers dominate the tail</h3><p class="small muted">The straggler experiment runs a count-distinct query over T5, reading more than <strong>1 TB</strong>. Its two-way replication leaves fewer rescheduling choices than the three-way-replicated tables.</p><div class="metric-grid" style="grid-template-columns:1fr 1fr"><div class="metric"><strong>99%</strong><span>of tablets finish under 5 seconds</span></div><div class="metric"><strong>~10×</strong><span>compression ratio for the retrieved field</span></div></div><p class="small" style="margin-top:16px">The remaining slow tablets stretch response time from <strong>under a minute to several minutes</strong> on 2,500 nodes.</p></div><div class="card"><h3>The lesson is visible in the histogram</h3><svg class="sketch" id="tailSketch" viewBox="0 0 500 220" role="img" aria-label="A tall fast-tablet cluster and a long low straggler tail"></svg><p class="tiny muted">A schematic long tail, not a digitized plot. Most work is fast; the answer still waits for the slow minority.</p></div></div>
+  <div class="section-block card"><h3>Q4 and Q5, exactly as asked</h3><div class="grid two"><pre>Q4: SELECT COUNT(c1 &gt; c2) FROM
+(SELECT SUM(a.b.c.d) WITHIN RECORD AS c1,
+        SUM(a.b.p.q.r) WITHIN RECORD AS c2
+ FROM T3)</pre><pre>Q5: SELECT TOP(aid, 20), COUNT(*) FROM T4
+WHERE bid = {value1} AND cid = {value2}</pre></div><p class="tiny muted" style="margin-bottom:0">The paper's straggler query is Q6: <code>SELECT COUNT(DISTINCT a) FROM T5</code>. Figure 14's caption calls it Q5; the surrounding text labels it Q6.</p></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=5" target="_blank" rel="noopener">§7 and Figures 8–15, pp. 5–8</a></div>
+</section>
+
+<section class="chapter" data-id="observations" data-num="08" data-title="Observations" data-short="What the results add up to" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 8 · Observations</div><h1>The bulk is fast. The tail is hard.</h1><p class="deck">Dremel scans quadrillions of records per month. In the monthly workload shown, most queries finish under ten seconds; some scans approach one hundred billion records per second on the shared cluster.</p></div>
+  <div class="grid two"><div class="card"><div class="metric-grid" style="grid-template-columns:1fr 1fr"><div class="metric"><strong>&lt;10 s</strong><span>most queries in the monthly workload</span></div><div class="metric"><strong>~100 B/s</strong><span>record scan throughput approached on shared machines</span></div></div><div class="callout blue" style="margin-bottom:0"><strong>Throughput and completion are different problems.</strong><p class="small" style="margin-top:8px">Scanning the bulk quickly is achievable. Guaranteeing the last few percent inside tight time bounds is difficult.</p></div></div><div class="card"><h2 style="font-size:20px">The authors' eight observations</h2><div class="timeline">
+    <div class="timeline-item active"><div class="timeline-dot">1</div><div><h3 style="font-size:15px;margin:3px 0 4px">Interactive scans can reach a trillion disk-resident records.</h3></div></div>
+    <div class="timeline-item active"><div class="timeline-dot">2</div><div><h3 style="font-size:15px;margin:3px 0 4px">Near-linear scaling in columns and servers is possible at thousands of nodes.</h3></div></div>
+    <div class="timeline-item active"><div class="timeline-dot">3</div><div><h3 style="font-size:15px;margin:3px 0 4px">MapReduce benefits from columnar storage just like a database does.</h3></div></div>
+    <div class="timeline-item active"><div class="timeline-dot">4</div><div><h3 style="font-size:15px;margin:3px 0 4px">Assembly and parsing are expensive; consumers should read columns directly.</h3></div></div>
+  </div></div></div>
+  <div class="grid four section-block"><div class="card"><span class="badge green">05</span><p class="small muted" style="margin-top:12px">MapReduce and query processing complement each other; one layer's output feeds the other.</p></div><div class="card"><span class="badge blue">06</span><p class="small muted" style="margin-top:12px">A larger multi-user system can provide economies of scale and a better experience.</p></div><div class="card"><span class="badge violet">07</span><p class="small muted" style="margin-top:12px">When approximate answers are acceptable, a query can stop early and still see most data.</p></div><div class="card"><span class="badge amber">08</span><p class="small muted" style="margin-top:12px">The bulk can be scanned quickly; the final few percent are the difficult part.</p></div></div>
+  <div class="section-block card"><h3>The systems lesson underneath the numbers</h3><p class="quote">Columnar layout reduces the work. The serving tree parallelizes it. The dispatcher manages its unevenness. None of the three is sufficient alone.</p></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=7" target="_blank" rel="noopener">§8 and Figure 15, pp. 7–8</a></div>
+</section>
+
+<section class="chapter" data-id="related" data-num="09" data-title="Related work" data-short="What Dremel borrowed and changed" hidden>
+  <div class="chapter-head"><div class="eyebrow">Section 9 · Related work</div><h1>Old ideas, recombined at a new scale</h1><p class="deck">The paper does not claim to invent column stores or nested models. Its contribution is the combination: selective columnar retrieval for nested data, a query language that avoids restructuring, and web-search-style execution.</p></div>
+  <div class="grid two"><div class="card"><h2 style="font-size:20px">Lineage</h2><div class="timeline"><div class="timeline-item active"><div class="timeline-dot">C</div><div><h3 style="font-size:15px;margin:3px 0 4px">Column stores</h3><p>Separation of structure from content and transposed representations date back decades. Dremel extends selective column retrieval to nested records.</p></div></div><div class="timeline-item active"><div class="timeline-dot">X</div><div><h3 style="font-size:15px;margin:3px 0 4px">XMill and XML storage</h3><p>XMill also separates structure from content, but stores structure for fields together and is not geared to selective column retrieval.</p></div></div><div class="timeline-item active"><div class="timeline-dot">N</div><div><h3 style="font-size:15px;margin:3px 0 4px">Nested relational models</h3><p>Dremel's model is a variation of complex-value and nested-relational models. Its language builds on recursive algebra for nested relations.</p></div></div><div class="timeline-item active"><div class="timeline-dot">P</div><div><h3 style="font-size:15px;margin:3px 0 4px">Parallel data systems</h3><p>MapReduce, HadoopDB, Scope, DryadLINQ, Pig, and parallel databases explored neighboring parts of the design space.</p></div></div></div></div><div class="card"><h3>The distinctions that matter</h3><div class="compare" style="grid-template-columns:1fr"><div><h4>MapReduce</h4><p class="small muted">Both provide fault tolerance, flexible data models, and in situ processing. Dremel emphasizes complementary interactive analysis rather than replacing batch computation.</p></div><div><h4>XML query languages</h4><p class="small muted">XQuery and object-oriented query languages commonly restructure data using loops and constructors. Dremel's language accesses nested data without requiring that restructuring.</p></div><div><h4>Parallel databases</h4><p class="small muted">The authors note that parallel databases could conceivably scale to thousands of nodes, but were unaware of published work or industry reports attempting it.</p></div></div></div></div>
+  <div class="section-block card"><h3>Small enough to understand as a system</h3><p class="small muted">The paper describes Dremel's codebase as less than <strong>100,000 lines</strong> of C++, Java, and Python. That number is not an implementation guide, but it reinforces the paper's “custom solution built from simpler components” framing.</p></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=8" target="_blank" rel="noopener">§9, p. 8</a></div>
+</section>
+
+<section class="chapter" data-id="end" data-num="10–12" data-title="Conclusions & references" data-short="Conclusion, acknowledgements, references" hidden>
+  <div class="chapter-head"><div class="eyebrow">Sections 10–12 · End matter</div><h1>A custom system built from simpler components</h1><p class="deck">The conclusion restates the whole design: interactive analysis of large nested datasets, using columnar storage, a nested query language, and scalable execution, alongside MapReduce rather than instead of it.</p></div>
+  <div class="grid three"><div class="card"><span class="badge green">Storage</span><p class="small muted" style="margin-top:12px">A lossless columnar representation of nested records, with efficient shredding and assembly.</p></div><div class="card"><span class="badge blue">Execution</span><p class="small muted" style="margin-top:12px">Multi-level serving trees, parallel aggregation, and active management of stragglers.</p></div><div class="card"><span class="badge violet">Future work</span><p class="small muted" style="margin-top:12px">Formal algebra, joins, and extensibility mechanisms were explicitly left for deeper treatment.</p></div></div>
+  <div class="section-block card"><h2 style="font-size:20px">Acknowledgements</h2><p class="ack">The authors thank the engineers and interns who contributed to Dremel, including Craig Chambers, Ori Gershoni, Rajeev Byrisetti, Leon Wong, Erik Hendriks, Erika Rice Scherpelz, Charlie Garrett, Idan Avraham, Rajesh Rao, Andy Kreling, Li Yin, Madhusudan Hosaagrahala, Dan Belov, Brian Bershad, Lawrence Young, Rongrong Zhong, Meelap Shah, and Nathan Bales.</p></div>
+  <div class="section-block card"><div class="card-head"><h3>References</h3><span class="badge">23 sources</span></div><ol class="ref-list">
+    <li>D. J. Abadi, P. A. Boncz, S. Harizopoulos. Column-Oriented Database Systems. VLDB, 2009.</li>
+    <li>S. Abiteboul, R. Hull, J. Vianu. Foundations of Databases. Addison Wesley, 1995.</li>
+    <li>A. Abouzeid et al. HadoopDB: A Hybrid of MapReduce and DBMS Technologies. VLDB, 2009.</li>
+    <li>Z. Bar-Yossef et al. Counting Distinct Elements in a Data Stream. RANDOM, 2002.</li>
+    <li>L. A. Barroso, U. Hölzle. The Datacenter as a Computer. Morgan &amp; Claypool, 2009.</li>
+    <li>R. Chaiken et al. SCOPE: Easy and Safe Parallel Processing of Massive Data Sets. VLDB, 2008.</li>
+    <li>C. Chambers et al. FlumeJava: Easy, Efficient Data-Parallel Pipelines. PLDI, 2010.</li>
+    <li>F. Chang et al. Bigtable: A Distributed Storage System for Structured Data. OSDI, 2006.</li>
+    <li>L. S. Colby. A Recursive Algebra and Query Optimization for Nested Relations. SIGMOD Record, 1989.</li>
+    <li>G. Czajkowski. Sorting 1PB with MapReduce. Official Google Blog, 2008.</li>
+    <li>J. Dean. Challenges in Building Large-Scale Information Retrieval Systems. WSDM, 2009.</li>
+    <li>J. Dean, S. Ghemawat. MapReduce: Simplified Data Processing on Large Clusters. OSDI, 2004.</li>
+    <li>J. Dean, S. Ghemawat. MapReduce: a Flexible Data Processing Tool. CACM, 2010.</li>
+    <li>S. Ghemawat, H. Gobioff, S.-L. Leung. The Google File System. SOSP, 2003.</li>
+    <li>Hadoop Apache Project.</li>
+    <li>Hive. Apache Hadoop wiki, 2009.</li>
+    <li>H. Liefke, D. Suciu. XMill: An Efficient Compressor for XML Data. SIGMOD, 2000.</li>
+    <li>C. Olston et al. Pig Latin: A Not-So-Foreign Language for Data Processing. SIGMOD, 2008.</li>
+    <li>P. O'Neil et al. ORDPATHs: Insert-Friendly XML Node Labels. SIGMOD, 2004.</li>
+    <li>R. Pike et al. Interpreting the Data: Parallel Analysis with Sawzall. Scientific Programming, 2005.</li>
+    <li>Protocol Buffers: Developer Guide.</li>
+    <li>M. Stonebraker et al. MapReduce and Parallel DBMSs: Friends or Foes? CACM, 2010.</li>
+    <li>Y. Yu et al. DryadLINQ: A Language for Cloud Computing. OSDI, 2008.</li>
+  </ol><p class="tiny muted">Reference titles above are lightly shortened for navigation; the downloaded PDF preserves the paper's full citations.</p></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=8" target="_blank" rel="noopener">§10–12, pp. 8–9</a></div>
+</section>
+
+<section class="chapter" data-id="appendix" data-num="A–D" data-title="Algorithm lab" data-short="The four appendices" hidden>
+  <div class="chapter-head"><div class="eyebrow">Appendices A–D · Algorithms</div><h1>Under the hood, without the hand-waving</h1><p class="deck">These are the paper's four procedures. Each lab keeps the algorithm's actual variables and control flow, then walks through the idea in smaller steps.</p></div>
+  <div class="code-tabs" id="appendixTabs"><button class="btn small-btn active" data-appendix="a">A · Dissect records</button><button class="btn small-btn" data-appendix="b">B · Assemble records</button><button class="btn small-btn" data-appendix="c">C · Construct FSM</button><button class="btn small-btn" data-appendix="d">D · Scan columns</button></div>
+  <div class="code-panel" id="appendixA"><div class="grid aside"><div class="card"><pre id="dissectCode" tabindex="0"></pre></div><div class="stack"><div class="card"><h2 style="font-size:20px">DissectRecord</h2><p class="small muted">The current repetition level is passed down. <code>seenFields</code> determines whether the next child continues its parent's level or repeats at its own depth.</p><div class="readout" id="appendixAReadout" style="display:block" aria-live="polite"></div><div class="controls" style="margin-top:12px"><button class="btn small-btn" id="appendixAPrev">← Prev</button><button class="btn small-btn" id="appendixAPlay">Play</button><button class="btn small-btn" id="appendixANext">Next →</button></div></div><div class="note"><strong>Lazy writer synchronization</strong><br>Every writer has a version. A child remembers the parent version it last synced. It catches up only when it receives a non-NULL value of its own.</div></div></div></div>
+  <div class="code-panel" id="appendixB" hidden><div class="grid aside"><div class="card"><pre id="assembleCode" tabindex="0"></pre></div><div class="stack"><div class="card"><h3>MoveToLevel by example</h3><p class="small muted">Suppose the last reader was <code>Links.Backward</code> and the next is <code>Name.Language.Code</code>.</p><div class="flow" style="margin-top:14px"><div class="flow-node"><strong>Close</strong><span>Links</span></div><div class="flow-arrow">→</div><div class="flow-node"><strong>Open</strong><span>Name → Language</span></div><div class="flow-arrow">→</div><div class="flow-node"><strong>Append</strong><span>Code value</span></div></div><p class="small muted" style="margin-top:14px">The lowest common ancestor determines what must close. NULLs adjust structure without appending a value.</p></div><div class="note"><strong>Full definition level</strong><br>Unlike the storage definition level, this includes required fields too. It tells assembly exactly how deep to construct the record for a NULL.</div></div></div></div>
+  <div class="code-panel" id="appendixC" hidden><div class="grid aside"><div class="card"><pre id="fsmCode"></pre></div><div class="stack"><div class="card"><h3>Three construction rules</h3><div class="timeline"><div class="timeline-item active"><div class="timeline-dot">1</div><div><h4>Walk backward through common repetition levels</h4><p>Jump to the leftmost field that must be revisited.</p></div></div><div class="timeline-item active"><div class="timeline-dot">2</div><div><h4>Fill missing levels</h4><p>Copy the destination from the next lower level where a transition exists.</p></div></div><div class="timeline-item active"><div class="timeline-dot">3</div><div><h4>Jump to the barrier</h4><p>Levels at or below the barrier level continue with the next field.</p></div></div></div></div><div class="note"><strong>Common repetition level</strong><br>For <code>Links.Backward</code> and <code>Links.Forward</code>, it is 1: Links is their lowest common ancestor. The barrier is simply the next field in schema order.</div></div></div></div>
+  <div class="code-panel" id="appendixD" hidden><div class="grid aside"><div class="card"><pre id="scanCode"></pre></div><div class="stack"><div class="card"><h3>Two levels control the lockstep scan</h3><p class="small muted"><code>fetchLevel</code> controls which readers advance. <code>selectLevel</code> controls which expressions emit. Both come from the repetition structure of the query.</p><div class="readout" id="appendixDReadout" style="display:block" aria-live="polite"></div><div class="controls" style="margin-top:12px"><button class="btn small-btn" id="appendixDPrev">← Prev</button><button class="btn small-btn" id="appendixDPlay">Play</button><button class="btn small-btn" id="appendixDNext">Next →</button></div></div><div class="note"><strong>The payoff</strong><br>Outer expressions are not re-emitted for every inner value. Selection, projection, and aggregation happen directly on columns.</div></div></div></div>
+  <div class="paper-ref">SOURCE · <a href="https://research.google/pubs/archive/36632.pdf#page=9" target="_blank" rel="noopener">Appendices A–D and Figures 16–19, pp. 9–10</a></div>
+</section>
+
+<section class="chapter" data-id="parquet" data-num="↗" data-title="The Parquet bridge" data-short="What Parquet inherited" hidden>
+  <div class="chapter-head"><div class="eyebrow">After the paper · Dremel → Parquet</div><h1>Parquet is where this idea became a file format</h1><p class="deck">The connection is explicit. Apache Parquet's format documentation says it uses “the record shredding and assembly algorithm described in the Dremel paper,” including definition and repetition levels.</p></div>
+  <div class="card lift"><svg class="sketch" id="parquetSketch" viewBox="0 0 900 330" role="img" aria-labelledby="parquetTitle parquetDesc"><title id="parquetTitle">Dremel ideas mapped to Parquet</title><desc id="parquetDesc">Dremel field paths, repetition levels, definition levels, and column stripes map to Parquet column paths, levels, and column storage.</desc></svg><div class="readout"><strong>The inheritance</strong><span>Parquet standardizes the nested columnar representation. It does not implement Dremel's serving tree, dispatcher, or query language.</span></div></div>
+  <div class="section-block"><div class="map-list">
+    <div class="map-row"><code>Name.Language.Code</code><span class="arrow">→</span><span>A Parquet <strong>column path</strong> for one leaf field</span></div>
+    <div class="map-row"><span>Repetition level <code>r</code></span><span class="arrow">→</span><span>Parquet <strong>repetition level</strong>: where the value repeated</span></div>
+    <div class="map-row"><span>Definition level <code>d</code></span><span class="arrow">→</span><span>Parquet <strong>definition level</strong>: which optional path exists</span></div>
+    <div class="map-row"><span>NULL derived from levels</span><span class="arrow">→</span><span>Parquet does not encode NULL values in the data section</span></div>
+    <div class="map-row"><span>Column blocks</span><span class="arrow">→</span><span>Parquet adds row groups, column chunks, and pages</span></div>
+  </div></div>
+  <div class="section-block grid two"><div class="card"><h2 style="font-size:20px">What Parquet adds</h2><p class="small muted">A complete file format: row groups for horizontal partitions, contiguous column chunks, pages for encoding and compression, metadata at the end of the file, and per-column encodings.</p><p class="small">The footer lets a reader locate and read only selected column chunks and pages, building on the same “do not read the whole record” principle.</p></div><div class="card"><h3>The mental model to keep</h3><div class="record"><div class="record-line"><span class="field-name">row group</span><span class="field-punct">=</span><span>a horizontal slice</span></div><div class="record-children"><div class="record-line"><span class="field-name">column chunk</span><span class="field-punct">=</span><span class="string">one leaf path</span></div><div class="record-children"><div class="record-line"><span class="field-name">pages</span><span class="field-punct">=</span><span class="string">encoded + compressed pieces</span></div><div class="record-line"><span class="field-name">levels</span><span class="field-punct">=</span><span class="string">the recipe for rebuilding trees</span></div></div><div class="record-line"><span class="field-name">footer</span><span class="field-punct">=</span><span class="string">where everything lives</span></div></div></div></div></div>
+  <div class="section-block card"><h3>You made it through the whole paper</h3><p class="quote">Dremel's durable insight is not merely “columns are fast.” It is that structure can be separated from values, stored compactly beside them, and used to read or rebuild exactly the part of a nested dataset a computation needs.</p><div class="controls" style="margin-top:20px"><button class="btn" data-go="storage">Replay the level lab</button><a class="btn primary" href="https://github.com/apache/parquet-format" target="_blank" rel="noopener">Read Parquet's format spec ↗</a></div></div>
+  <div class="paper-ref">SOURCES · <a href="https://research.google/pubs/archive/36632.pdf" target="_blank" rel="noopener">Dremel paper</a> · <a href="https://github.com/apache/parquet-format" target="_blank" rel="noopener">Apache parquet-format README and Nested Encoding</a></div>
+</section>
+
+<nav class="chapter-footer" aria-label="Previous and next sections"><button class="btn ghost footer-button" id="prevChapter"><span>← Previous</span><strong id="prevTitle"></strong></button><button class="btn ghost footer-button" id="nextChapter" style="text-align:right;margin-left:auto"><span>Next →</span><strong id="nextTitle"></strong></button></nav>
+<footer class="page-foot"><span>Built as a local, interactive companion to the paper.</span><span>Measured claims belong to the authors · conceptual animations are labeled</span></footer>
+</main>
+</div>
+<script>
+/**
+ * Skipped minification because the original files appears to be already minified.
+ * Original file: /npm/roughjs@4.6.6/bundled/rough.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e,a=Math.PI/180*s,h=Math.cos(a),r=Math.sin(a);for(const e of t){const[t,s]=e;e[0]=(t-n)*h-(s-o)*r+n,e[1]=(t-n)*r+(s-o)*h+o}}}function e(t,e){return t[0]===e[0]&&t[1]===e[1]}function s(s,n,o,a=1){const h=o,r=Math.max(n,.1),i=s[0]&&s[0][0]&&"number"==typeof s[0][0]?[s]:s,c=[0,0];if(h)for(const e of i)t(e,c,h);const l=function(t,s,n){const o=[];for(const s of t){const t=[...s];e(t[0],t[t.length-1])||t.push([t[0][0],t[0][1]]),t.length>2&&o.push(t)}const a=[];s=Math.max(s,.1);const h=[];for(const t of o)for(let e=0;e<t.length-1;e++){const s=t[e],n=t[e+1];if(s[1]!==n[1]){const t=Math.min(s[1],n[1]);h.push({ymin:t,ymax:Math.max(s[1],n[1]),x:t===s[1]?s[0]:n[0],islope:(n[0]-s[0])/(n[1]-s[1])})}}if(h.sort(((t,e)=>t.ymin<e.ymin?-1:t.ymin>e.ymin?1:t.x<e.x?-1:t.x>e.x?1:t.ymax===e.ymax?0:(t.ymax-e.ymax)/Math.abs(t.ymax-e.ymax))),!h.length)return a;let r=[],i=h[0].ymin,c=0;for(;r.length||h.length;){if(h.length){let t=-1;for(let e=0;e<h.length&&!(h[e].ymin>i);e++)t=e;h.splice(0,t+1).forEach((t=>{r.push({s:i,edge:t})}))}if(r=r.filter((t=>!(t.edge.ymax<=i))),r.sort(((t,e)=>t.edge.x===e.edge.x?0:(t.edge.x-e.edge.x)/Math.abs(t.edge.x-e.edge.x))),(1!==n||c%s==0)&&r.length>1)for(let t=0;t<r.length;t+=2){const e=t+1;if(e>=r.length)break;const s=r[t].edge,n=r[e].edge;a.push([[Math.round(s.x),i],[Math.round(n.x),i]])}i+=n,r.forEach((t=>{t.edge.x=t.edge.x+n*t.edge.islope})),c++}return a}(i,r,a);if(h){for(const e of i)t(e,c,-h);!function(e,s,n){const o=[];e.forEach((t=>o.push(...t))),t(o,s,n)}(l,c,-h)}return l}function n(t,e){var n;const o=e.hachureAngle+90;let a=e.hachureGap;a<0&&(a=4*e.strokeWidth),a=Math.round(Math.max(a,.1));let h=1;return e.roughness>=1&&((null===(n=e.randomizer)||void 0===n?void 0:n.next())||Math.random())>.7&&(h=a),s(t,a,o,h||1)}class o{constructor(t){this.helper=t}fillPolygons(t,e){return this._fillPolygons(t,e)}_fillPolygons(t,e){const s=n(t,e);return{type:"fillSketch",ops:this.renderLines(s,e)}}renderLines(t,e){const s=[];for(const n of t)s.push(...this.helper.doubleLineOps(n[0][0],n[0][1],n[1][0],n[1][1],e));return s}}function a(t){const e=t[0],s=t[1];return Math.sqrt(Math.pow(e[0]-s[0],2)+Math.pow(e[1]-s[1],2))}class h extends o{fillPolygons(t,e){let s=e.hachureGap;s<0&&(s=4*e.strokeWidth),s=Math.max(s,.1);const o=n(t,Object.assign({},e,{hachureGap:s})),h=Math.PI/180*e.hachureAngle,r=[],i=.5*s*Math.cos(h),c=.5*s*Math.sin(h);for(const[t,e]of o)a([t,e])&&r.push([[t[0]-i,t[1]+c],[...e]],[[t[0]+i,t[1]-c],[...e]]);return{type:"fillSketch",ops:this.renderLines(r,e)}}}class r extends o{fillPolygons(t,e){const s=this._fillPolygons(t,e),n=Object.assign({},e,{hachureAngle:e.hachureAngle+90}),o=this._fillPolygons(t,n);return s.ops=s.ops.concat(o.ops),s}}class i{constructor(t){this.helper=t}fillPolygons(t,e){const s=n(t,e=Object.assign({},e,{hachureAngle:0}));return this.dotsOnLines(s,e)}dotsOnLines(t,e){const s=[];let n=e.hachureGap;n<0&&(n=4*e.strokeWidth),n=Math.max(n,.1);let o=e.fillWeight;o<0&&(o=e.strokeWidth/2);const h=n/4;for(const r of t){const t=a(r),i=t/n,c=Math.ceil(i)-1,l=t-c*n,u=(r[0][0]+r[1][0])/2-n/4,p=Math.min(r[0][1],r[1][1]);for(let t=0;t<c;t++){const a=p+l+t*n,r=u-h+2*Math.random()*h,i=a-h+2*Math.random()*h,c=this.helper.ellipse(r,i,o,o,e);s.push(...c.ops)}}return{type:"fillSketch",ops:s}}}class c{constructor(t){this.helper=t}fillPolygons(t,e){const s=n(t,e);return{type:"fillSketch",ops:this.dashedLine(s,e)}}dashedLine(t,e){const s=e.dashOffset<0?e.hachureGap<0?4*e.strokeWidth:e.hachureGap:e.dashOffset,n=e.dashGap<0?e.hachureGap<0?4*e.strokeWidth:e.hachureGap:e.dashGap,o=[];return t.forEach((t=>{const h=a(t),r=Math.floor(h/(s+n)),i=(h+n-r*(s+n))/2;let c=t[0],l=t[1];c[0]>l[0]&&(c=t[1],l=t[0]);const u=Math.atan((l[1]-c[1])/(l[0]-c[0]));for(let t=0;t<r;t++){const a=t*(s+n),h=a+s,r=[c[0]+a*Math.cos(u)+i*Math.cos(u),c[1]+a*Math.sin(u)+i*Math.sin(u)],l=[c[0]+h*Math.cos(u)+i*Math.cos(u),c[1]+h*Math.sin(u)+i*Math.sin(u)];o.push(...this.helper.doubleLineOps(r[0],r[1],l[0],l[1],e))}})),o}}class l{constructor(t){this.helper=t}fillPolygons(t,e){const s=e.hachureGap<0?4*e.strokeWidth:e.hachureGap,o=e.zigzagOffset<0?s:e.zigzagOffset,a=n(t,e=Object.assign({},e,{hachureGap:s+o}));return{type:"fillSketch",ops:this.zigzagLines(a,o,e)}}zigzagLines(t,e,s){const n=[];return t.forEach((t=>{const o=a(t),h=Math.round(o/(2*e));let r=t[0],i=t[1];r[0]>i[0]&&(r=t[1],i=t[0]);const c=Math.atan((i[1]-r[1])/(i[0]-r[0]));for(let t=0;t<h;t++){const o=2*t*e,a=2*(t+1)*e,h=Math.sqrt(2*Math.pow(e,2)),i=[r[0]+o*Math.cos(c),r[1]+o*Math.sin(c)],l=[r[0]+a*Math.cos(c),r[1]+a*Math.sin(c)],u=[i[0]+h*Math.cos(c+Math.PI/4),i[1]+h*Math.sin(c+Math.PI/4)];n.push(...this.helper.doubleLineOps(i[0],i[1],u[0],u[1],s),...this.helper.doubleLineOps(u[0],u[1],l[0],l[1],s))}})),n}}const u={};class p{constructor(t){this.seed=t}next(){return this.seed?(2**31-1&(this.seed=Math.imul(48271,this.seed)))/2**31:Math.random()}}const f=0,d=1,g=2,M={A:7,a:7,C:6,c:6,H:1,h:1,L:2,l:2,M:2,m:2,Q:4,q:4,S:4,s:4,T:2,t:2,V:1,v:1,Z:0,z:0};function k(t,e){return t.type===e}function b(t){const e=[],s=function(t){const e=new Array;for(;""!==t;)if(t.match(/^([ \t\r\n,]+)/))t=t.substr(RegExp.$1.length);else if(t.match(/^([aAcChHlLmMqQsStTvVzZ])/))e[e.length]={type:f,text:RegExp.$1},t=t.substr(RegExp.$1.length);else{if(!t.match(/^(([-+]?[0-9]+(\.[0-9]*)?|[-+]?\.[0-9]+)([eE][-+]?[0-9]+)?)/))return[];e[e.length]={type:d,text:`${parseFloat(RegExp.$1)}`},t=t.substr(RegExp.$1.length)}return e[e.length]={type:g,text:""},e}(t);let n="BOD",o=0,a=s[o];for(;!k(a,g);){let h=0;const r=[];if("BOD"===n){if("M"!==a.text&&"m"!==a.text)return b("M0,0"+t);o++,h=M[a.text],n=a.text}else k(a,d)?h=M[n]:(o++,h=M[a.text],n=a.text);if(!(o+h<s.length))throw new Error("Path data ended short");for(let t=o;t<o+h;t++){const e=s[t];if(!k(e,d))throw new Error("Param not a number: "+n+","+e.text);r[r.length]=+e.text}if("number"!=typeof M[n])throw new Error("Bad segment: "+n);{const t={key:n,data:r};e.push(t),o+=h,a=s[o],"M"===n&&(n="L"),"m"===n&&(n="l")}}return e}function y(t){let e=0,s=0,n=0,o=0;const a=[];for(const{key:h,data:r}of t)switch(h){case"M":a.push({key:"M",data:[...r]}),[e,s]=r,[n,o]=r;break;case"m":e+=r[0],s+=r[1],a.push({key:"M",data:[e,s]}),n=e,o=s;break;case"L":a.push({key:"L",data:[...r]}),[e,s]=r;break;case"l":e+=r[0],s+=r[1],a.push({key:"L",data:[e,s]});break;case"C":a.push({key:"C",data:[...r]}),e=r[4],s=r[5];break;case"c":{const t=r.map(((t,n)=>n%2?t+s:t+e));a.push({key:"C",data:t}),e=t[4],s=t[5];break}case"Q":a.push({key:"Q",data:[...r]}),e=r[2],s=r[3];break;case"q":{const t=r.map(((t,n)=>n%2?t+s:t+e));a.push({key:"Q",data:t}),e=t[2],s=t[3];break}case"A":a.push({key:"A",data:[...r]}),e=r[5],s=r[6];break;case"a":e+=r[5],s+=r[6],a.push({key:"A",data:[r[0],r[1],r[2],r[3],r[4],e,s]});break;case"H":a.push({key:"H",data:[...r]}),e=r[0];break;case"h":e+=r[0],a.push({key:"H",data:[e]});break;case"V":a.push({key:"V",data:[...r]}),s=r[0];break;case"v":s+=r[0],a.push({key:"V",data:[s]});break;case"S":a.push({key:"S",data:[...r]}),e=r[2],s=r[3];break;case"s":{const t=r.map(((t,n)=>n%2?t+s:t+e));a.push({key:"S",data:t}),e=t[2],s=t[3];break}case"T":a.push({key:"T",data:[...r]}),e=r[0],s=r[1];break;case"t":e+=r[0],s+=r[1],a.push({key:"T",data:[e,s]});break;case"Z":case"z":a.push({key:"Z",data:[]}),e=n,s=o}return a}function m(t){const e=[];let s="",n=0,o=0,a=0,h=0,r=0,i=0;for(const{key:c,data:l}of t){switch(c){case"M":e.push({key:"M",data:[...l]}),[n,o]=l,[a,h]=l;break;case"C":e.push({key:"C",data:[...l]}),n=l[4],o=l[5],r=l[2],i=l[3];break;case"L":e.push({key:"L",data:[...l]}),[n,o]=l;break;case"H":n=l[0],e.push({key:"L",data:[n,o]});break;case"V":o=l[0],e.push({key:"L",data:[n,o]});break;case"S":{let t=0,a=0;"C"===s||"S"===s?(t=n+(n-r),a=o+(o-i)):(t=n,a=o),e.push({key:"C",data:[t,a,...l]}),r=l[0],i=l[1],n=l[2],o=l[3];break}case"T":{const[t,a]=l;let h=0,c=0;"Q"===s||"T"===s?(h=n+(n-r),c=o+(o-i)):(h=n,c=o);const u=n+2*(h-n)/3,p=o+2*(c-o)/3,f=t+2*(h-t)/3,d=a+2*(c-a)/3;e.push({key:"C",data:[u,p,f,d,t,a]}),r=h,i=c,n=t,o=a;break}case"Q":{const[t,s,a,h]=l,c=n+2*(t-n)/3,u=o+2*(s-o)/3,p=a+2*(t-a)/3,f=h+2*(s-h)/3;e.push({key:"C",data:[c,u,p,f,a,h]}),r=t,i=s,n=a,o=h;break}case"A":{const t=Math.abs(l[0]),s=Math.abs(l[1]),a=l[2],h=l[3],r=l[4],i=l[5],c=l[6];if(0===t||0===s)e.push({key:"C",data:[n,o,i,c,i,c]}),n=i,o=c;else if(n!==i||o!==c){x(n,o,i,c,t,s,a,h,r).forEach((function(t){e.push({key:"C",data:t})})),n=i,o=c}break}case"Z":e.push({key:"Z",data:[]}),n=a,o=h}s=c}return e}function w(t,e,s){return[t*Math.cos(s)-e*Math.sin(s),t*Math.sin(s)+e*Math.cos(s)]}function x(t,e,s,n,o,a,h,r,i,c){const l=(u=h,Math.PI*u/180);var u;let p=[],f=0,d=0,g=0,M=0;if(c)[f,d,g,M]=c;else{[t,e]=w(t,e,-l),[s,n]=w(s,n,-l);const h=(t-s)/2,c=(e-n)/2;let u=h*h/(o*o)+c*c/(a*a);u>1&&(u=Math.sqrt(u),o*=u,a*=u);const p=o*o,k=a*a,b=p*k-p*c*c-k*h*h,y=p*c*c+k*h*h,m=(r===i?-1:1)*Math.sqrt(Math.abs(b/y));g=m*o*c/a+(t+s)/2,M=m*-a*h/o+(e+n)/2,f=Math.asin(parseFloat(((e-M)/a).toFixed(9))),d=Math.asin(parseFloat(((n-M)/a).toFixed(9))),t<g&&(f=Math.PI-f),s<g&&(d=Math.PI-d),f<0&&(f=2*Math.PI+f),d<0&&(d=2*Math.PI+d),i&&f>d&&(f-=2*Math.PI),!i&&d>f&&(d-=2*Math.PI)}let k=d-f;if(Math.abs(k)>120*Math.PI/180){const t=d,e=s,r=n;d=i&&d>f?f+120*Math.PI/180*1:f+120*Math.PI/180*-1,p=x(s=g+o*Math.cos(d),n=M+a*Math.sin(d),e,r,o,a,h,0,i,[d,t,g,M])}k=d-f;const b=Math.cos(f),y=Math.sin(f),m=Math.cos(d),P=Math.sin(d),v=Math.tan(k/4),S=4/3*o*v,O=4/3*a*v,L=[t,e],T=[t+S*y,e-O*b],D=[s+S*P,n-O*m],A=[s,n];if(T[0]=2*L[0]-T[0],T[1]=2*L[1]-T[1],c)return[T,D,A].concat(p);{p=[T,D,A].concat(p);const t=[];for(let e=0;e<p.length;e+=3){const s=w(p[e][0],p[e][1],l),n=w(p[e+1][0],p[e+1][1],l),o=w(p[e+2][0],p[e+2][1],l);t.push([s[0],s[1],n[0],n[1],o[0],o[1]])}return t}}const P={randOffset:function(t,e){return G(t,e)},randOffsetWithRange:function(t,e,s){return E(t,e,s)},ellipse:function(t,e,s,n,o){const a=T(s,n,o);return D(t,e,o,a).opset},doubleLineOps:function(t,e,s,n,o){return $(t,e,s,n,o,!0)}};function v(t,e,s,n,o){return{type:"path",ops:$(t,e,s,n,o)}}function S(t,e,s){const n=(t||[]).length;if(n>2){const o=[];for(let e=0;e<n-1;e++)o.push(...$(t[e][0],t[e][1],t[e+1][0],t[e+1][1],s));return e&&o.push(...$(t[n-1][0],t[n-1][1],t[0][0],t[0][1],s)),{type:"path",ops:o}}return 2===n?v(t[0][0],t[0][1],t[1][0],t[1][1],s):{type:"path",ops:[]}}function O(t,e,s,n,o){return function(t,e){return S(t,!0,e)}([[t,e],[t+s,e],[t+s,e+n],[t,e+n]],o)}function L(t,e){if(t.length){const s="number"==typeof t[0][0]?[t]:t,n=j(s[0],1*(1+.2*e.roughness),e),o=e.disableMultiStroke?[]:j(s[0],1.5*(1+.22*e.roughness),z(e));for(let t=1;t<s.length;t++){const a=s[t];if(a.length){const t=j(a,1*(1+.2*e.roughness),e),s=e.disableMultiStroke?[]:j(a,1.5*(1+.22*e.roughness),z(e));for(const e of t)"move"!==e.op&&n.push(e);for(const t of s)"move"!==t.op&&o.push(t)}}return{type:"path",ops:n.concat(o)}}return{type:"path",ops:[]}}function T(t,e,s){const n=Math.sqrt(2*Math.PI*Math.sqrt((Math.pow(t/2,2)+Math.pow(e/2,2))/2)),o=Math.ceil(Math.max(s.curveStepCount,s.curveStepCount/Math.sqrt(200)*n)),a=2*Math.PI/o;let h=Math.abs(t/2),r=Math.abs(e/2);const i=1-s.curveFitting;return h+=G(h*i,s),r+=G(r*i,s),{increment:a,rx:h,ry:r}}function D(t,e,s,n){const[o,a]=F(n.increment,t,e,n.rx,n.ry,1,n.increment*E(.1,E(.4,1,s),s),s);let h=q(o,null,s);if(!s.disableMultiStroke&&0!==s.roughness){const[o]=F(n.increment,t,e,n.rx,n.ry,1.5,0,s),a=q(o,null,s);h=h.concat(a)}return{estimatedPoints:a,opset:{type:"path",ops:h}}}function A(t,e,s,n,o,a,h,r,i){const c=t,l=e;let u=Math.abs(s/2),p=Math.abs(n/2);u+=G(.01*u,i),p+=G(.01*p,i);let f=o,d=a;for(;f<0;)f+=2*Math.PI,d+=2*Math.PI;d-f>2*Math.PI&&(f=0,d=2*Math.PI);const g=2*Math.PI/i.curveStepCount,M=Math.min(g/2,(d-f)/2),k=V(M,c,l,u,p,f,d,1,i);if(!i.disableMultiStroke){const t=V(M,c,l,u,p,f,d,1.5,i);k.push(...t)}return h&&(r?k.push(...$(c,l,c+u*Math.cos(f),l+p*Math.sin(f),i),...$(c,l,c+u*Math.cos(d),l+p*Math.sin(d),i)):k.push({op:"lineTo",data:[c,l]},{op:"lineTo",data:[c+u*Math.cos(f),l+p*Math.sin(f)]})),{type:"path",ops:k}}function _(t,e){const s=m(y(b(t))),n=[];let o=[0,0],a=[0,0];for(const{key:t,data:h}of s)switch(t){case"M":a=[h[0],h[1]],o=[h[0],h[1]];break;case"L":n.push(...$(a[0],a[1],h[0],h[1],e)),a=[h[0],h[1]];break;case"C":{const[t,s,o,r,i,c]=h;n.push(...Z(t,s,o,r,i,c,a,e)),a=[i,c];break}case"Z":n.push(...$(a[0],a[1],o[0],o[1],e)),a=[o[0],o[1]]}return{type:"path",ops:n}}function I(t,e){const s=[];for(const n of t)if(n.length){const t=e.maxRandomnessOffset||0,o=n.length;if(o>2){s.push({op:"move",data:[n[0][0]+G(t,e),n[0][1]+G(t,e)]});for(let a=1;a<o;a++)s.push({op:"lineTo",data:[n[a][0]+G(t,e),n[a][1]+G(t,e)]})}}return{type:"fillPath",ops:s}}function C(t,e){return function(t,e){let s=t.fillStyle||"hachure";if(!u[s])switch(s){case"zigzag":u[s]||(u[s]=new h(e));break;case"cross-hatch":u[s]||(u[s]=new r(e));break;case"dots":u[s]||(u[s]=new i(e));break;case"dashed":u[s]||(u[s]=new c(e));break;case"zigzag-line":u[s]||(u[s]=new l(e));break;default:s="hachure",u[s]||(u[s]=new o(e))}return u[s]}(e,P).fillPolygons(t,e)}function z(t){const e=Object.assign({},t);return e.randomizer=void 0,t.seed&&(e.seed=t.seed+1),e}function W(t){return t.randomizer||(t.randomizer=new p(t.seed||0)),t.randomizer.next()}function E(t,e,s,n=1){return s.roughness*n*(W(s)*(e-t)+t)}function G(t,e,s=1){return E(-t,t,e,s)}function $(t,e,s,n,o,a=!1){const h=a?o.disableMultiStrokeFill:o.disableMultiStroke,r=R(t,e,s,n,o,!0,!1);if(h)return r;const i=R(t,e,s,n,o,!0,!0);return r.concat(i)}function R(t,e,s,n,o,a,h){const r=Math.pow(t-s,2)+Math.pow(e-n,2),i=Math.sqrt(r);let c=1;c=i<200?1:i>500?.4:-.0016668*i+1.233334;let l=o.maxRandomnessOffset||0;l*l*100>r&&(l=i/10);const u=l/2,p=.2+.2*W(o);let f=o.bowing*o.maxRandomnessOffset*(n-e)/200,d=o.bowing*o.maxRandomnessOffset*(t-s)/200;f=G(f,o,c),d=G(d,o,c);const g=[],M=()=>G(u,o,c),k=()=>G(l,o,c),b=o.preserveVertices;return a&&(h?g.push({op:"move",data:[t+(b?0:M()),e+(b?0:M())]}):g.push({op:"move",data:[t+(b?0:G(l,o,c)),e+(b?0:G(l,o,c))]})),h?g.push({op:"bcurveTo",data:[f+t+(s-t)*p+M(),d+e+(n-e)*p+M(),f+t+2*(s-t)*p+M(),d+e+2*(n-e)*p+M(),s+(b?0:M()),n+(b?0:M())]}):g.push({op:"bcurveTo",data:[f+t+(s-t)*p+k(),d+e+(n-e)*p+k(),f+t+2*(s-t)*p+k(),d+e+2*(n-e)*p+k(),s+(b?0:k()),n+(b?0:k())]}),g}function j(t,e,s){if(!t.length)return[];const n=[];n.push([t[0][0]+G(e,s),t[0][1]+G(e,s)]),n.push([t[0][0]+G(e,s),t[0][1]+G(e,s)]);for(let o=1;o<t.length;o++)n.push([t[o][0]+G(e,s),t[o][1]+G(e,s)]),o===t.length-1&&n.push([t[o][0]+G(e,s),t[o][1]+G(e,s)]);return q(n,null,s)}function q(t,e,s){const n=t.length,o=[];if(n>3){const a=[],h=1-s.curveTightness;o.push({op:"move",data:[t[1][0],t[1][1]]});for(let e=1;e+2<n;e++){const s=t[e];a[0]=[s[0],s[1]],a[1]=[s[0]+(h*t[e+1][0]-h*t[e-1][0])/6,s[1]+(h*t[e+1][1]-h*t[e-1][1])/6],a[2]=[t[e+1][0]+(h*t[e][0]-h*t[e+2][0])/6,t[e+1][1]+(h*t[e][1]-h*t[e+2][1])/6],a[3]=[t[e+1][0],t[e+1][1]],o.push({op:"bcurveTo",data:[a[1][0],a[1][1],a[2][0],a[2][1],a[3][0],a[3][1]]})}if(e&&2===e.length){const t=s.maxRandomnessOffset;o.push({op:"lineTo",data:[e[0]+G(t,s),e[1]+G(t,s)]})}}else 3===n?(o.push({op:"move",data:[t[1][0],t[1][1]]}),o.push({op:"bcurveTo",data:[t[1][0],t[1][1],t[2][0],t[2][1],t[2][0],t[2][1]]})):2===n&&o.push(...R(t[0][0],t[0][1],t[1][0],t[1][1],s,!0,!0));return o}function F(t,e,s,n,o,a,h,r){const i=[],c=[];if(0===r.roughness){t/=4,c.push([e+n*Math.cos(-t),s+o*Math.sin(-t)]);for(let a=0;a<=2*Math.PI;a+=t){const t=[e+n*Math.cos(a),s+o*Math.sin(a)];i.push(t),c.push(t)}c.push([e+n*Math.cos(0),s+o*Math.sin(0)]),c.push([e+n*Math.cos(t),s+o*Math.sin(t)])}else{const l=G(.5,r)-Math.PI/2;c.push([G(a,r)+e+.9*n*Math.cos(l-t),G(a,r)+s+.9*o*Math.sin(l-t)]);const u=2*Math.PI+l-.01;for(let h=l;h<u;h+=t){const t=[G(a,r)+e+n*Math.cos(h),G(a,r)+s+o*Math.sin(h)];i.push(t),c.push(t)}c.push([G(a,r)+e+n*Math.cos(l+2*Math.PI+.5*h),G(a,r)+s+o*Math.sin(l+2*Math.PI+.5*h)]),c.push([G(a,r)+e+.98*n*Math.cos(l+h),G(a,r)+s+.98*o*Math.sin(l+h)]),c.push([G(a,r)+e+.9*n*Math.cos(l+.5*h),G(a,r)+s+.9*o*Math.sin(l+.5*h)])}return[c,i]}function V(t,e,s,n,o,a,h,r,i){const c=a+G(.1,i),l=[];l.push([G(r,i)+e+.9*n*Math.cos(c-t),G(r,i)+s+.9*o*Math.sin(c-t)]);for(let a=c;a<=h;a+=t)l.push([G(r,i)+e+n*Math.cos(a),G(r,i)+s+o*Math.sin(a)]);return l.push([e+n*Math.cos(h),s+o*Math.sin(h)]),l.push([e+n*Math.cos(h),s+o*Math.sin(h)]),q(l,null,i)}function Z(t,e,s,n,o,a,h,r){const i=[],c=[r.maxRandomnessOffset||1,(r.maxRandomnessOffset||1)+.3];let l=[0,0];const u=r.disableMultiStroke?1:2,p=r.preserveVertices;for(let f=0;f<u;f++)0===f?i.push({op:"move",data:[h[0],h[1]]}):i.push({op:"move",data:[h[0]+(p?0:G(c[0],r)),h[1]+(p?0:G(c[0],r))]}),l=p?[o,a]:[o+G(c[f],r),a+G(c[f],r)],i.push({op:"bcurveTo",data:[t+G(c[f],r),e+G(c[f],r),s+G(c[f],r),n+G(c[f],r),l[0],l[1]]});return i}function Q(t){return[...t]}function H(t,e=0){const s=t.length;if(s<3)throw new Error("A curve must have at least three points.");const n=[];if(3===s)n.push(Q(t[0]),Q(t[1]),Q(t[2]),Q(t[2]));else{const s=[];s.push(t[0],t[0]);for(let e=1;e<t.length;e++)s.push(t[e]),e===t.length-1&&s.push(t[e]);const o=[],a=1-e;n.push(Q(s[0]));for(let t=1;t+2<s.length;t++){const e=s[t];o[0]=[e[0],e[1]],o[1]=[e[0]+(a*s[t+1][0]-a*s[t-1][0])/6,e[1]+(a*s[t+1][1]-a*s[t-1][1])/6],o[2]=[s[t+1][0]+(a*s[t][0]-a*s[t+2][0])/6,s[t+1][1]+(a*s[t][1]-a*s[t+2][1])/6],o[3]=[s[t+1][0],s[t+1][1]],n.push(o[1],o[2],o[3])}}return n}function N(t,e){return Math.pow(t[0]-e[0],2)+Math.pow(t[1]-e[1],2)}function B(t,e,s){const n=N(e,s);if(0===n)return N(t,e);let o=((t[0]-e[0])*(s[0]-e[0])+(t[1]-e[1])*(s[1]-e[1]))/n;return o=Math.max(0,Math.min(1,o)),N(t,J(e,s,o))}function J(t,e,s){return[t[0]+(e[0]-t[0])*s,t[1]+(e[1]-t[1])*s]}function K(t,e,s,n){const o=n||[];if(function(t,e){const s=t[e+0],n=t[e+1],o=t[e+2],a=t[e+3];let h=3*n[0]-2*s[0]-a[0];h*=h;let r=3*n[1]-2*s[1]-a[1];r*=r;let i=3*o[0]-2*a[0]-s[0];i*=i;let c=3*o[1]-2*a[1]-s[1];return c*=c,h<i&&(h=i),r<c&&(r=c),h+r}(t,e)<s){const s=t[e+0];if(o.length){(a=o[o.length-1],h=s,Math.sqrt(N(a,h)))>1&&o.push(s)}else o.push(s);o.push(t[e+3])}else{const n=.5,a=t[e+0],h=t[e+1],r=t[e+2],i=t[e+3],c=J(a,h,n),l=J(h,r,n),u=J(r,i,n),p=J(c,l,n),f=J(l,u,n),d=J(p,f,n);K([a,c,p,d],0,s,o),K([d,f,u,i],0,s,o)}var a,h;return o}function U(t,e){return X(t,0,t.length,e)}function X(t,e,s,n,o){const a=o||[],h=t[e],r=t[s-1];let i=0,c=1;for(let n=e+1;n<s-1;++n){const e=B(t[n],h,r);e>i&&(i=e,c=n)}return Math.sqrt(i)>n?(X(t,e,c+1,n,a),X(t,c,s,n,a)):(a.length||a.push(h),a.push(r)),a}function Y(t,e=.15,s){const n=[],o=(t.length-1)/3;for(let s=0;s<o;s++){K(t,3*s,e,n)}return s&&s>0?X(n,0,n.length,s):n}const tt="none";class et{constructor(t){this.defaultOptions={maxRandomnessOffset:2,roughness:1,bowing:1,stroke:"#000",strokeWidth:1,curveTightness:0,curveFitting:.95,curveStepCount:9,fillStyle:"hachure",fillWeight:-1,hachureAngle:-41,hachureGap:-1,dashOffset:-1,dashGap:-1,zigzagOffset:-1,seed:0,disableMultiStroke:!1,disableMultiStrokeFill:!1,preserveVertices:!1,fillShapeRoughnessGain:.8},this.config=t||{},this.config.options&&(this.defaultOptions=this._o(this.config.options))}static newSeed(){return Math.floor(Math.random()*2**31)}_o(t){return t?Object.assign({},this.defaultOptions,t):this.defaultOptions}_d(t,e,s){return{shape:t,sets:e||[],options:s||this.defaultOptions}}line(t,e,s,n,o){const a=this._o(o);return this._d("line",[v(t,e,s,n,a)],a)}rectangle(t,e,s,n,o){const a=this._o(o),h=[],r=O(t,e,s,n,a);if(a.fill){const o=[[t,e],[t+s,e],[t+s,e+n],[t,e+n]];"solid"===a.fillStyle?h.push(I([o],a)):h.push(C([o],a))}return a.stroke!==tt&&h.push(r),this._d("rectangle",h,a)}ellipse(t,e,s,n,o){const a=this._o(o),h=[],r=T(s,n,a),i=D(t,e,a,r);if(a.fill)if("solid"===a.fillStyle){const s=D(t,e,a,r).opset;s.type="fillPath",h.push(s)}else h.push(C([i.estimatedPoints],a));return a.stroke!==tt&&h.push(i.opset),this._d("ellipse",h,a)}circle(t,e,s,n){const o=this.ellipse(t,e,s,s,n);return o.shape="circle",o}linearPath(t,e){const s=this._o(e);return this._d("linearPath",[S(t,!1,s)],s)}arc(t,e,s,n,o,a,h=!1,r){const i=this._o(r),c=[],l=A(t,e,s,n,o,a,h,!0,i);if(h&&i.fill)if("solid"===i.fillStyle){const h=Object.assign({},i);h.disableMultiStroke=!0;const r=A(t,e,s,n,o,a,!0,!1,h);r.type="fillPath",c.push(r)}else c.push(function(t,e,s,n,o,a,h){const r=t,i=e;let c=Math.abs(s/2),l=Math.abs(n/2);c+=G(.01*c,h),l+=G(.01*l,h);let u=o,p=a;for(;u<0;)u+=2*Math.PI,p+=2*Math.PI;p-u>2*Math.PI&&(u=0,p=2*Math.PI);const f=(p-u)/h.curveStepCount,d=[];for(let t=u;t<=p;t+=f)d.push([r+c*Math.cos(t),i+l*Math.sin(t)]);return d.push([r+c*Math.cos(p),i+l*Math.sin(p)]),d.push([r,i]),C([d],h)}(t,e,s,n,o,a,i));return i.stroke!==tt&&c.push(l),this._d("arc",c,i)}curve(t,e){const s=this._o(e),n=[],o=L(t,s);if(s.fill&&s.fill!==tt)if("solid"===s.fillStyle){const e=L(t,Object.assign(Object.assign({},s),{disableMultiStroke:!0,roughness:s.roughness?s.roughness+s.fillShapeRoughnessGain:0}));n.push({type:"fillPath",ops:this._mergedShape(e.ops)})}else{const e=[],o=t;if(o.length){const t="number"==typeof o[0][0]?[o]:o;for(const n of t)n.length<3?e.push(...n):3===n.length?e.push(...Y(H([n[0],n[0],n[1],n[2]]),10,(1+s.roughness)/2)):e.push(...Y(H(n),10,(1+s.roughness)/2))}e.length&&n.push(C([e],s))}return s.stroke!==tt&&n.push(o),this._d("curve",n,s)}polygon(t,e){const s=this._o(e),n=[],o=S(t,!0,s);return s.fill&&("solid"===s.fillStyle?n.push(I([t],s)):n.push(C([t],s))),s.stroke!==tt&&n.push(o),this._d("polygon",n,s)}path(t,e){const s=this._o(e),n=[];if(!t)return this._d("path",n,s);t=(t||"").replace(/\n/g," ").replace(/(-\s)/g,"-").replace("/(ss)/g"," ");const o=s.fill&&"transparent"!==s.fill&&s.fill!==tt,a=s.stroke!==tt,h=!!(s.simplification&&s.simplification<1),r=function(t,e,s){const n=m(y(b(t))),o=[];let a=[],h=[0,0],r=[];const i=()=>{r.length>=4&&a.push(...Y(r,e)),r=[]},c=()=>{i(),a.length&&(o.push(a),a=[])};for(const{key:t,data:e}of n)switch(t){case"M":c(),h=[e[0],e[1]],a.push(h);break;case"L":i(),a.push([e[0],e[1]]);break;case"C":if(!r.length){const t=a.length?a[a.length-1]:h;r.push([t[0],t[1]])}r.push([e[0],e[1]]),r.push([e[2],e[3]]),r.push([e[4],e[5]]);break;case"Z":i(),a.push([h[0],h[1]])}if(c(),!s)return o;const l=[];for(const t of o){const e=U(t,s);e.length&&l.push(e)}return l}(t,1,h?4-4*(s.simplification||1):(1+s.roughness)/2),i=_(t,s);if(o)if("solid"===s.fillStyle)if(1===r.length){const e=_(t,Object.assign(Object.assign({},s),{disableMultiStroke:!0,roughness:s.roughness?s.roughness+s.fillShapeRoughnessGain:0}));n.push({type:"fillPath",ops:this._mergedShape(e.ops)})}else n.push(I(r,s));else n.push(C(r,s));return a&&(h?r.forEach((t=>{n.push(S(t,!1,s))})):n.push(i)),this._d("path",n,s)}opsToPath(t,e){let s="";for(const n of t.ops){const t="number"==typeof e&&e>=0?n.data.map((t=>+t.toFixed(e))):n.data;switch(n.op){case"move":s+=`M${t[0]} ${t[1]} `;break;case"bcurveTo":s+=`C${t[0]} ${t[1]}, ${t[2]} ${t[3]}, ${t[4]} ${t[5]} `;break;case"lineTo":s+=`L${t[0]} ${t[1]} `}}return s.trim()}toPaths(t){const e=t.sets||[],s=t.options||this.defaultOptions,n=[];for(const t of e){let e=null;switch(t.type){case"path":e={d:this.opsToPath(t),stroke:s.stroke,strokeWidth:s.strokeWidth,fill:tt};break;case"fillPath":e={d:this.opsToPath(t),stroke:tt,strokeWidth:0,fill:s.fill||tt};break;case"fillSketch":e=this.fillSketch(t,s)}e&&n.push(e)}return n}fillSketch(t,e){let s=e.fillWeight;return s<0&&(s=e.strokeWidth/2),{d:this.opsToPath(t),stroke:e.fill||tt,strokeWidth:s,fill:tt}}_mergedShape(t){return t.filter(((t,e)=>0===e||"move"!==t.op))}}class st{constructor(t,e){this.canvas=t,this.ctx=this.canvas.getContext("2d"),this.gen=new et(e)}draw(t){const e=t.sets||[],s=t.options||this.getDefaultOptions(),n=this.ctx,o=t.options.fixedDecimalPlaceDigits;for(const a of e)switch(a.type){case"path":n.save(),n.strokeStyle="none"===s.stroke?"transparent":s.stroke,n.lineWidth=s.strokeWidth,s.strokeLineDash&&n.setLineDash(s.strokeLineDash),s.strokeLineDashOffset&&(n.lineDashOffset=s.strokeLineDashOffset),this._drawToContext(n,a,o),n.restore();break;case"fillPath":{n.save(),n.fillStyle=s.fill||"";const e="curve"===t.shape||"polygon"===t.shape||"path"===t.shape?"evenodd":"nonzero";this._drawToContext(n,a,o,e),n.restore();break}case"fillSketch":this.fillSketch(n,a,s)}}fillSketch(t,e,s){let n=s.fillWeight;n<0&&(n=s.strokeWidth/2),t.save(),s.fillLineDash&&t.setLineDash(s.fillLineDash),s.fillLineDashOffset&&(t.lineDashOffset=s.fillLineDashOffset),t.strokeStyle=s.fill||"",t.lineWidth=n,this._drawToContext(t,e,s.fixedDecimalPlaceDigits),t.restore()}_drawToContext(t,e,s,n="nonzero"){t.beginPath();for(const n of e.ops){const e="number"==typeof s&&s>=0?n.data.map((t=>+t.toFixed(s))):n.data;switch(n.op){case"move":t.moveTo(e[0],e[1]);break;case"bcurveTo":t.bezierCurveTo(e[0],e[1],e[2],e[3],e[4],e[5]);break;case"lineTo":t.lineTo(e[0],e[1])}}"fillPath"===e.type?t.fill(n):t.stroke()}get generator(){return this.gen}getDefaultOptions(){return this.gen.defaultOptions}line(t,e,s,n,o){const a=this.gen.line(t,e,s,n,o);return this.draw(a),a}rectangle(t,e,s,n,o){const a=this.gen.rectangle(t,e,s,n,o);return this.draw(a),a}ellipse(t,e,s,n,o){const a=this.gen.ellipse(t,e,s,n,o);return this.draw(a),a}circle(t,e,s,n){const o=this.gen.circle(t,e,s,n);return this.draw(o),o}linearPath(t,e){const s=this.gen.linearPath(t,e);return this.draw(s),s}polygon(t,e){const s=this.gen.polygon(t,e);return this.draw(s),s}arc(t,e,s,n,o,a,h=!1,r){const i=this.gen.arc(t,e,s,n,o,a,h,r);return this.draw(i),i}curve(t,e){const s=this.gen.curve(t,e);return this.draw(s),s}path(t,e){const s=this.gen.path(t,e);return this.draw(s),s}}const nt="http://www.w3.org/2000/svg";class ot{constructor(t,e){this.svg=t,this.gen=new et(e)}draw(t){const e=t.sets||[],s=t.options||this.getDefaultOptions(),n=this.svg.ownerDocument||window.document,o=n.createElementNS(nt,"g"),a=t.options.fixedDecimalPlaceDigits;for(const h of e){let e=null;switch(h.type){case"path":e=n.createElementNS(nt,"path"),e.setAttribute("d",this.opsToPath(h,a)),e.setAttribute("stroke",s.stroke),e.setAttribute("stroke-width",s.strokeWidth+""),e.setAttribute("fill","none"),s.strokeLineDash&&e.setAttribute("stroke-dasharray",s.strokeLineDash.join(" ").trim()),s.strokeLineDashOffset&&e.setAttribute("stroke-dashoffset",`${s.strokeLineDashOffset}`);break;case"fillPath":e=n.createElementNS(nt,"path"),e.setAttribute("d",this.opsToPath(h,a)),e.setAttribute("stroke","none"),e.setAttribute("stroke-width","0"),e.setAttribute("fill",s.fill||""),"curve"!==t.shape&&"polygon"!==t.shape||e.setAttribute("fill-rule","evenodd");break;case"fillSketch":e=this.fillSketch(n,h,s)}e&&o.appendChild(e)}return o}fillSketch(t,e,s){let n=s.fillWeight;n<0&&(n=s.strokeWidth/2);const o=t.createElementNS(nt,"path");return o.setAttribute("d",this.opsToPath(e,s.fixedDecimalPlaceDigits)),o.setAttribute("stroke",s.fill||""),o.setAttribute("stroke-width",n+""),o.setAttribute("fill","none"),s.fillLineDash&&o.setAttribute("stroke-dasharray",s.fillLineDash.join(" ").trim()),s.fillLineDashOffset&&o.setAttribute("stroke-dashoffset",`${s.fillLineDashOffset}`),o}get generator(){return this.gen}getDefaultOptions(){return this.gen.defaultOptions}opsToPath(t,e){return this.gen.opsToPath(t,e)}line(t,e,s,n,o){const a=this.gen.line(t,e,s,n,o);return this.draw(a)}rectangle(t,e,s,n,o){const a=this.gen.rectangle(t,e,s,n,o);return this.draw(a)}ellipse(t,e,s,n,o){const a=this.gen.ellipse(t,e,s,n,o);return this.draw(a)}circle(t,e,s,n){const o=this.gen.circle(t,e,s,n);return this.draw(o)}linearPath(t,e){const s=this.gen.linearPath(t,e);return this.draw(s)}polygon(t,e){const s=this.gen.polygon(t,e);return this.draw(s)}arc(t,e,s,n,o,a,h=!1,r){const i=this.gen.arc(t,e,s,n,o,a,h,r);return this.draw(i)}curve(t,e){const s=this.gen.curve(t,e);return this.draw(s)}path(t,e){const s=this.gen.path(t,e);return this.draw(s)}}return{canvas:(t,e)=>new st(t,e),svg:(t,e)=>new ot(t,e),generator:t=>new et(t),newSeed:()=>et.newSeed()}}();
+</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const C = {ink:'#e8f0f6', muted:'#96a7b9', faint:'#64758a', line:'#34445a', green:'#58e6ad', blue:'#72baff', violet:'#c4a1ff', amber:'#f2bd72', red:'#ff7d91', panel:'#141b25'};
+const svgNS = 'http://www.w3.org/2000/svg';
+
+const chapters = $$('.chapter');
+const navList = $('#navList');
+let current = 0;
+let visited;
+try { visited = new Set(JSON.parse(localStorage.getItem('dremel-field-guide-visited') || '[]')); } catch { visited = new Set(); }
+visited = new Set([...visited].filter(id => chapters.some(c => c.dataset.id === id)));
+chapters.forEach((chapter, i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-item';
+  b.dataset.go = chapter.dataset.id;
+  b.innerHTML = `<span class="nav-num">${chapter.dataset.num}</span><span>${chapter.dataset.title}</span><span class="nav-check" aria-hidden="true">✓</span>`;
+  navList.appendChild(b);
+  if (!chapter.dataset.id) chapter.dataset.id = `section-${i}`;
+});
+$('#totalCount').textContent = chapters.length;
+function saveVisited(){ try { localStorage.setItem('dremel-field-guide-visited', JSON.stringify([...visited])); } catch {} }
+function updateTrail(){
+  $$('.nav-item').forEach((b, i) => {
+    b.classList.toggle('current', i === current);
+    if (i === current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    const seen = visited.has(chapters[i].dataset.id);
+    $('.nav-check', b).classList.toggle('seen', seen);
+    $('.nav-check', b).textContent = seen ? '✓' : '';
+  });
+  $('#visitedCount').textContent = visited.size;
+  const pct = Math.round(visited.size / chapters.length * 100);
+  $('#sideProgress').style.width = pct + '%';
+  $('#readProgress').style.width = ((current + 1) / chapters.length * 100) + '%';
+}
+function showChapter(id, updateHash=true){
+  const next = chapters.findIndex(c => c.dataset.id === id);
+  if (next < 0) return;
+  current = next;
+  stopAllTours();
+  chapters.forEach((c, i) => c.hidden = i !== current);
+  visited.add(id); saveVisited(); updateTrail();
+  const c = chapters[current];
+  document.title = `${c.dataset.num} · ${c.dataset.title} — Dremel, unfolded`;
+  $('#prevChapter').disabled = current === 0;
+  $('#nextChapter').disabled = current === chapters.length - 1;
+  $('#prevTitle').textContent = current ? chapters[current-1].dataset.short : 'Beginning';
+  $('#nextTitle').textContent = current < chapters.length-1 ? chapters[current+1].dataset.short : 'End of the guide';
+  if (updateHash) history.replaceState(null, '', '#' + id);
+  closeNav();
+  window.scrollTo({top:0, behavior:reducedMotion.matches ? 'auto' : 'smooth'});
+  if (id === 'execution') drawExecutionTree();
+}
+navList.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showChapter(b.dataset.go); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (b) showChapter(b.dataset.go); });
+$('#prevChapter').addEventListener('click', () => showChapter(chapters[Math.max(0,current-1)].dataset.id));
+$('#nextChapter').addEventListener('click', () => showChapter(chapters[Math.min(chapters.length-1,current+1)].dataset.id));
+function closeNav(){ $('#sidebar').classList.remove('open'); $('#backdrop').classList.remove('show'); $('#navToggle').setAttribute('aria-expanded','false'); }
+$('#navToggle').addEventListener('click', () => { const open = $('#sidebar').classList.toggle('open'); $('#backdrop').classList.toggle('show',open); $('#navToggle').setAttribute('aria-expanded',String(open)); });
+$('#backdrop').addEventListener('click', closeNav);
+$('#focusMode').addEventListener('click', () => { document.body.classList.toggle('focus-mode'); $('#layout').style.gridTemplateColumns = document.body.classList.contains('focus-mode') ? '0 minmax(0,1fr)' : ''; $('.sidebar').style.visibility = document.body.classList.contains('focus-mode') ? 'hidden' : ''; });
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' && current < chapters.length-1) showChapter(chapters[current+1].dataset.id);
+  if (e.key === 'ArrowLeft' && current > 0) showChapter(chapters[current-1].dataset.id);
+  if (e.key === 'Escape') closeNav();
+});
+
+function svgText(svg, x, y, text, opts={}){
+  const t = document.createElementNS(svgNS,'text'); t.setAttribute('x',x); t.setAttribute('y',y); t.setAttribute('text-anchor',opts.anchor || 'middle'); t.setAttribute('font-size',opts.size || 13); if(opts.cls) t.setAttribute('class',opts.cls); if(opts.weight) t.setAttribute('font-weight',opts.weight); t.textContent=text; svg.appendChild(t); return t;
+}
+function roughSvg(el){ return window.rough ? rough.svg(el) : null; }
+function sketchRect(rc,svg,x,y,w,h,color=C.line,fill=null,seed=10){
+  if(rc) { const n=rc.rectangle(x,y,w,h,{stroke:color,strokeWidth:1.4,roughness:1.25,fill:fill || undefined,fillStyle:'solid',seed}); svg.appendChild(n); return n; }
+  const n=document.createElementNS(svgNS,'rect'); [ ['x',x],['y',y],['width',w],['height',h],['rx',8],['fill',fill || 'none'],['stroke',color] ].forEach(([k,v])=>n.setAttribute(k,v)); svg.appendChild(n); return n;
+}
+function sketchLine(rc,svg,x1,y1,x2,y2,color=C.line,seed=20){
+  if(rc){ const n=rc.line(x1,y1,x2,y2,{stroke:color,strokeWidth:1.3,roughness:1.1,seed}); svg.appendChild(n); return n; }
+  const n=document.createElementNS(svgNS,'line'); [ ['x1',x1],['y1',y1],['x2',x2],['y2',y2],['stroke',color] ].forEach(([k,v])=>n.setAttribute(k,v)); svg.appendChild(n); return n;
+}
+function drawHero(){
+  const svg=$('#heroSketch'); if(!svg || svg.dataset.drawn) return; svg.dataset.drawn='1'; const rc=roughSvg(svg);
+  sketchRect(rc,svg,25,58,225,205,C.blue,'#142538',1); sketchRect(rc,svg,333,34,220,244,C.green,'#122a24',2); sketchRect(rc,svg,650,77,220,156,C.violet,'#211b34',3);
+  sketchLine(rc,svg,252,158,326,158,C.green,4); sketchLine(rc,svg,555,158,644,158,C.violet,5);
+  svgText(svg,137,42,'NESTED RECORD',{size:11,cls:'blue-text'}); svgText(svg,443,20,'COLUMN STRIPES',{size:11,cls:'green-text'}); svgText(svg,760,61,'QUERY ANSWER',{size:11,cls:'violet-text'});
+  svgText(svg,51,99,'DocId: 10',{anchor:'start',size:14}); svgText(svg,51,133,'Name',{anchor:'start',size:14}); svgText(svg,75,164,'Language',{anchor:'start',size:13,cls:'dim'}); svgText(svg,99,195,"Code: 'en-us'",{anchor:'start',size:13,cls:'green-text'}); svgText(svg,75,227,"Url: 'http://A'",{anchor:'start',size:12,cls:'dim'});
+  svgText(svg,353,79,'DocId  ·  10, 20',{anchor:'start',size:12}); svgText(svg,353,122,'Code   ·  en-us, en, …',{anchor:'start',size:12,cls:'green-text'}); svgText(svg,353,165,'Url    ·  http://A, …',{anchor:'start',size:12}); svgText(svg,353,208,'r / d  ·  structure',{anchor:'start',size:12,cls:'blue-text'}); svgText(svg,353,244,'each path, together',{anchor:'start',size:10,cls:'dim'});
+  svgText(svg,675,124,"COUNT(Code)",{anchor:'start',size:14}); svgText(svg,675,163,'reads only Code',{anchor:'start',size:12,cls:'dim'}); svgText(svg,675,205,'→ 3 in r1',{anchor:'start',size:15,cls:'green-text',weight:700});
+  svgText(svg,289,140,'shred',{size:10,cls:'green-text'}); svgText(svg,599,140,'scan',{size:10,cls:'violet-text'});
+}
+
+const schemaTree = [
+  {name:'Document',type:'record',children:[
+    {name:'DocId',type:'required int64'},
+    {name:'Links',type:'optional group',children:[{name:'Backward',type:'repeated int64'},{name:'Forward',type:'repeated int64'}]},
+    {name:'Name',type:'repeated group',children:[
+      {name:'Language',type:'repeated group',children:[{name:'Code',type:'required string'},{name:'Country',type:'optional string'}]},
+      {name:'Url',type:'optional string'}
+    ]}
+  ]}
+];
+const records = {
+  r1:{DocId:10,Links:{Forward:[20,40,60]},Name:[{Language:[{Code:'en-us',Country:'us'},{Code:'en'}],Url:'http://A'},{Url:'http://B'},{Language:[{Code:'en-gb',Country:'gb'}]}]},
+  r2:{DocId:20,Links:{Backward:[10,30],Forward:[80]},Name:[{Url:'http://C'}]}
+};
+function valueHTML(v){ if(v===null) return '<span class="null">NULL</span>'; if(typeof v==='string') return `<span class="string">'${v}'</span>`; return `<span class="number">${v}</span>`; }
+function renderValue(key,value,path=''){
+  const full = path ? `${path}.${key}` : key;
+  if(Array.isArray(value)) return `<div class="record-line"><span class="field-name">${key}</span><span class="multiplicity">[ ]</span></div><div class="record-children">${value.map((v,i)=>renderValue(key,v,path)).join('')}</div>`;
+  if(value && typeof value === 'object') return `<div class="record-line"><span class="field-name">${key}</span></div><div class="record-children">${Object.entries(value).map(([k,v])=>renderValue(k,v,full)).join('')}</div>`;
+  return `<div class="record-line"><span class="field-name">${key}</span><span class="field-punct">:</span>${valueHTML(value)}</div>`;
+}
+function renderRecord(id){ const el=$('#recordViewer'); el.innerHTML=Object.entries(records[id]).map(([k,v])=>renderValue(k,v)).join(''); }
+$$('[data-record]').forEach(b=>b.addEventListener('click',()=>{ $$('[data-record]').forEach(x=>x.classList.toggle('active',x===b)); renderRecord(b.dataset.record); }));
+
+const columns = {
+  'DocId':{maxR:0,maxD:0,rows:[[10,0,0],[20,0,0]],why:'Required and non-repeated, so every value is fully defined and starts a new record. No levels need to be stored.'},
+  'Links.Backward':{maxR:1,maxD:2,rows:[[null,0,1],[10,0,2],[30,1,2]],why:'r1 has Links but no Backward value, so the first logical entry is NULL at d=1. In r2, 10 and 30 repeat at Backward depth 1; r=0 marks the new record.'},
+  'Links.Forward':{maxR:1,maxD:2,rows:[[20,0,2],[40,1,2],[60,1,2],[80,0,2]],why:'20, 40, and 60 belong to r1. r=1 marks Forward repetitions. r=0 on 80 starts r2.'},
+  'Name.Url':{maxR:1,maxD:2,rows:[['http://A',0,2],['http://B',1,2],[null,1,1],['http://C',0,2]],why:'http://B starts the second Name in r1. The third Name has Language but no Url, so the logical NULL has d=1. http://C starts r2.'},
+  'Name.Language.Code':{maxR:2,maxD:2,rows:[['en-us',0,2],['en',2,2],[null,1,1],['en-gb',1,2],[null,0,1]],why:'The sequence 0, 2, 1 captures a new record, a repeated Language, and then a repeated Name. NULLs preserve Names without Language.'},
+  'Name.Language.Country':{maxR:2,maxD:3,rows:[['us',0,3],[null,2,2],[null,1,1],['gb',1,3],[null,0,1]],why:'Country adds a third possible definition level. d=2 means the second Language exists but has no Country; d=1 means a Name exists without Language.'}
+};
+function tableForColumn(path, active=-1){
+  const c=columns[path];
+  return `<div class="table-wrap"><table class="data" style="min-width:320px"><thead><tr><th>value</th><th>r</th><th>d</th><th>meaning</th></tr></thead><tbody>${c.rows.map((r,i)=>`<tr class="${i===active?'active':''}"><td>${r[0]===null?'<span class="null">∅ NULL</span>':path.endsWith('Code')||path.endsWith('Country')||path.endsWith('Url')?`<span class="string">'${r[0]}'</span>`:`<span class="number">${r[0]}</span>`}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="small muted">${r[0]===null?'structure only':'value present'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderColumnWall(activePath='Name.Language.Code',activeRow=-1){
+  $('#columnWall').innerHTML=Object.entries(columns).map(([path,c])=>`<div class="column-card ${path===activePath?'selected':''}" role="button" tabindex="0" data-column="${path}"><span class="column-path">${path}</span><table><thead><tr><th>value</th><th>r</th><th>d</th></tr></thead><tbody>${c.rows.map((r,i)=>`<tr class="${path===activePath&&i===activeRow?'active':''}"><td>${r[0]===null?'∅':String(r[0]).replace('http://','')}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+$('#columnWall').addEventListener('click',e=>{ const b=e.target.closest('[data-column]'); if(!b)return; const path=b.dataset.column; renderColumnWall(path); $('#columnInspect').innerHTML=`<strong>${path} · max r${columns[path].maxR} · max d${columns[path].maxD}</strong><span>${columns[path].why}</span>`; });
+$('#columnWall').addEventListener('keydown',e=>{ const b=e.target.closest('[data-column]'); if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.click();} });
+
+const levelNotes=[
+  ['en-us · r0 · d2','A new record and new Name begin. Name and Language are defined; required Code is present.'],
+  ['en · r2 · d2','Language repeats at depth 2 inside the same Name. Both optional-or-repeated ancestors remain defined.'],
+  ['NULL · r1 · d1','A new Name begins at depth 1. That second Name has no Language, so the rest of the path is absent.'],
+  ['en-gb · r1 · d2','Another Name begins. This third Name has Language and Code, so both definition levels are present.'],
+  ['NULL · r0 · d1','r2 begins. Its Name exists, but its Language does not. The NULL preserves that exact structure.']
+];
+let levelIndex=0, levelTimer=null;
+function renderLevel(){
+  renderColumnWall('Name.Language.Code',levelIndex);
+  $('#levelColumnDetail').innerHTML=`<h4 class="mono" style="color:var(--blue)">Name.Language.Code</h4>${tableForColumn('Name.Language.Code',levelIndex)}`;
+  $('#levelRange').value=levelIndex;
+  $('#levelReadout').innerHTML=`<strong>${levelNotes[levelIndex][0]}</strong><span>${levelNotes[levelIndex][1]}</span>`;
+  $('#levelPrev').disabled=levelIndex===0; $('#levelNext').disabled=levelIndex===levelNotes.length-1;
+}
+function stopLevel(){clearInterval(levelTimer);levelTimer=null;$('#levelPlay').textContent='Play';}
+$('#levelPrev').addEventListener('click',()=>{stopLevel();levelIndex=Math.max(0,levelIndex-1);renderLevel();});
+$('#levelNext').addEventListener('click',()=>{stopLevel();levelIndex=Math.min(levelNotes.length-1,levelIndex+1);renderLevel();});
+$('#levelRange').addEventListener('input',e=>{stopLevel();levelIndex=+e.target.value;renderLevel();});
+$('#levelPlay').addEventListener('click',()=>{ if(levelTimer){stopLevel();return;} if(levelIndex===levelNotes.length-1)levelIndex=0; $('#levelPlay').textContent='Pause'; levelTimer=setInterval(()=>{levelIndex++;renderLevel();if(levelIndex===levelNotes.length-1)stopLevel();},reducedMotion.matches?300:1400); });
+
+const aliceSteps=[
+  ['MapReduce produces a dataset','Alice tests a new way to extract signals from web pages. A batch job writes billions of result records into the distributed file system.'],
+  ['Register the data in place','DEFINE TABLE t AS /path/to/data/* tells Dremel where the records already live. There is no separate database load.'],
+  ['Ask an interactive question','SELECT TOP(signal1, 100), COUNT(*) FROM t returns in seconds, so Alice can test whether her idea worked.'],
+  ['Dig deeper with another tool','An irregularity leads to a FlumeJava program for a more complex computation. Dremel and batch tools share the data ecosystem.'],
+  ['Operationalize the result','A continuous pipeline processes new input. Canned SQL queries power a dashboard, and the dataset is registered in a catalog for others.']
+];
+let aliceIndex=0,aliceTimer=null;
+function renderAlice(){
+  $('#aliceFlow').innerHTML=aliceSteps.map((s,i)=>`<div class="flow-node ${i===aliceIndex?'active':''}"><strong>${String(i+1).padStart(2,'0')} · ${s[0]}</strong><span>${i===aliceIndex?'Current stage':'Part of the workflow'}</span></div>${i<aliceSteps.length-1?'<div class="flow-arrow">→</div>':''}`).join('');
+  $('#aliceReadout').innerHTML=`<strong>${aliceSteps[aliceIndex][0]}</strong><span>${aliceSteps[aliceIndex][1]}</span>`;
+  $('#alicePrev').disabled=aliceIndex===0;$('#aliceNext').disabled=aliceIndex===aliceSteps.length-1;
+}
+function stopAlice(){clearInterval(aliceTimer);aliceTimer=null;$('#alicePlay').textContent='Play';}
+$('#alicePrev').addEventListener('click',()=>{stopAlice();aliceIndex=Math.max(0,aliceIndex-1);renderAlice();});
+$('#aliceNext').addEventListener('click',()=>{stopAlice();aliceIndex=Math.min(aliceSteps.length-1,aliceIndex+1);renderAlice();});
+$('#alicePlay').addEventListener('click',()=>{if(aliceTimer){stopAlice();return;}if(aliceIndex===aliceSteps.length-1)aliceIndex=0;$('#alicePlay').textContent='Pause';aliceTimer=setInterval(()=>{aliceIndex++;renderAlice();if(aliceIndex===aliceSteps.length-1)stopAlice();},reducedMotion.matches?300:2200);});
+
+const layoutFields=['Name.Language.Code','Name.Url','Links.Forward'];
+let layoutField=layoutFields[0];
+function renderLayout(){
+  $('#layoutFieldButtons').innerHTML=layoutFields.map(f=>`<button class="btn small-btn ${f===layoutField?'active':''}" data-layout-field="${f}">${f}</button>`).join('');
+  const selected=layoutField.split('.').pop();
+  $('#recordLayout').innerHTML=`<span class="badge">Record-wise</span><h4 style="margin-top:12px">Read complete records</h4><div class="record" style="margin-top:12px">${['r1','r2'].map(r=>`<div class="record-line ${layoutField==='DocId'?'highlight':''}"><span class="field-name">${r}</span><span class="field-punct">[</span><span>DocId, Links, Name, Language, Code, Country, Url</span><span class="field-punct">]</span></div>`).join('')}</div><p class="tiny muted">Every field in both records must be read and parsed, including the ones the query does not reference.</p>`;
+  $('#columnLayout').innerHTML=`<span class="badge green">Column-striped</span><h4 style="margin-top:12px">Read one path</h4><div class="record" style="margin-top:12px"><div class="record-line highlight"><span class="field-name">${layoutField}</span></div><div class="record-children">${columns[layoutField].rows.map(r=>`<div class="record-line">${r[0]===null?'<span class="null">structure only</span>':valueHTML(r[0])}<span class="field-punct">· r${r[1]} d${r[2]}</span></div>`).join('')}</div></div><p class="tiny muted">Only ${selected} and its levels are read. Other field paths stay untouched.</p>`;
+}
+$('#layoutFieldButtons').addEventListener('click',e=>{const b=e.target.closest('[data-layout-field]');if(b){layoutField=b.dataset.layoutField;renderLayout();}});
+
+const shredSteps=[
+  {line:'Start at the root writer',state:'<code>repetitionLevel = 0</code><br><code>seenFields = { }</code>',events:[],note:'A fresh record starts at repetition level 0.'},
+  {line:'Read DocId = 10',state:'DocId is new at this level.<br><code>chRepetitionLevel = 0</code>',events:['DocId · value 10 · r0 · d0'],note:'The required, non-repeated DocId writer emits immediately.'},
+  {line:'Enter Name #1',state:'Name not in <code>seenFields</code>.<br>Add Name; inherit <code>r0</code>.',events:['DocId · value 10 · r0 · d0','Name · enter · r0 · d1'],note:'The first Name continues the current record at r0.'},
+  {line:'Enter Language #1',state:'Language not in this Name\'s <code>seenFields</code>.<br>Add Language; inherit <code>r0</code>.',events:['DocId · value 10 · r0 · d0','Name · enter · r0 · d1','Language · enter · r0 · d2'],note:'Both repeated ancestors are now defined.'},
+  {line:"Write Code = 'en-us'",state:'Code not seen at this level.<br>Write with <code>r0, d2</code>.',events:['DocId · 10 · r0 · d0','Name · enter · r0 · d1','Language · enter · r0 · d2',"Code · 'en-us' · r0 · d2"],note:'This is the first Code token in Figure 3.'},
+  {line:"Write Code = 'en'",state:'Language was already seen.<br><code>chRepetitionLevel = depth(Language) = 2</code>',events:['DocId · 10 · r0 · d0',"Code · 'en-us' · r0 · d2","Code · 'en' · r2 · d2"],note:'The second Language repeats at depth 2; Name has not repeated.'},
+  {line:'Preserve the empty second Name',state:'Name was seen at Document level.<br><code>chRepetitionLevel = depth(Name) = 1</code>',events:['DocId · 10 · r0 · d0',"Code · 'en-us' · r0 · d2","Code · 'en' · r2 · d2",'Code · NULL · r1 · d1'],note:'The second Name has no Language. Its structural NULL has d=1.'},
+  {line:"Write Code = 'en-gb'",state:'A third Name begins.<br>Language and Code exist again.',events:["Code · 'en-us' · r0 · d2","Code · 'en' · r2 · d2",'Code · NULL · r1 · d1',"Code · 'en-gb' · r1 · d2"],note:'r1 says a new Name began; d2 says Language is present.'}
+];
+let shredIndex=0,shredTimer=null;
+function renderShred(){
+  const s=shredSteps[shredIndex];
+  $('#shredRecord').innerHTML=renderValue('Document',records.r1);
+  $('#shredState').innerHTML=`<strong>${s.line}</strong><span style="display:block;margin-top:8px">${s.state}</span><span class="tiny" style="display:block;margin-top:10px;color:var(--muted)">${s.note}</span>`;
+  $('#shredEvents').innerHTML=s.events.map((e,i)=>`<div class="record-line ${i===s.events.length-1?'highlight':''}"><span>${e}</span></div>`).join('') || '<span class="muted">No values emitted yet.</span>';
+  $('#shredDots').innerHTML=shredSteps.map((_,i)=>`<span class="step-dot ${i<shredIndex?'done':i===shredIndex?'current':''}"></span>`).join('');
+  $('#shredPrev').disabled=shredIndex===0;$('#shredNext').disabled=shredIndex===shredSteps.length-1;
+}
+function stopShred(){clearInterval(shredTimer);shredTimer=null;$('#shredPlay').textContent='Play';}
+$('#shredPrev').addEventListener('click',()=>{stopShred();shredIndex=Math.max(0,shredIndex-1);renderShred();});
+$('#shredNext').addEventListener('click',()=>{stopShred();shredIndex=Math.min(shredSteps.length-1,shredIndex+1);renderShred();});
+$('#shredPlay').addEventListener('click',()=>{if(shredTimer){stopShred();return;}if(shredIndex===shredSteps.length-1)shredIndex=0;$('#shredPlay').textContent='Pause';shredTimer=setInterval(()=>{shredIndex++;renderShred();if(shredIndex===shredSteps.length-1)stopShred();},reducedMotion.matches?250:1700);});
+
+function drawFSM(){
+  const svg=$('#fsmSketch'); if(!svg)return; const rc=roughSvg(svg); svg.innerHTML='';
+  sketchLine(rc,svg,173,91,420,91,C.green,31); sketchLine(rc,svg,420,111,173,111,C.blue,32);
+  const a=sketchRect(rc,svg,35,48,140,82,C.blue,'#142538',33); a.dataset.fsm='DocId'; const b=sketchRect(rc,svg,425,48,140,82,C.green,'#122a24',34); b.dataset.fsm='Country';
+  svgText(svg,105,82,'DocId',{size:15,cls:'blue-text',weight:700}); svgText(svg,105,107,'field reader',{size:10,cls:'dim'}); svgText(svg,495,82,'Country',{size:15,cls:'green-text',weight:700}); svgText(svg,495,107,'field reader',{size:10,cls:'dim'});
+  svgText(svg,298,75,'next repetition level selects the reader',{size:11,cls:'dim'}); svgText(svg,298,141,'r=0 returns to a record boundary',{size:10,cls:'blue-text'}); svgText(svg,298,166,'selected paths rebuild their enclosing records',{size:10,cls:'dim'});
+}
+const assemblySteps=[
+  {reader:'Start',token:'two column readers',text:'The FSM will create s1 and s2. Only DocId and Name.Language.Country are selected.',s1:'',s2:''},
+  {reader:'DocId',token:'10 · r0 · d0',text:'Read DocId 10 and open output record s1.',s1:'DocId: 10',s2:''},
+  {reader:'Country',token:"'us' · r0 · d3",text:'All three path fields are defined. Open Name → Language, then append Country.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'",s2:''},
+  {reader:'Country',token:'NULL · r2 · d2',text:'r2 means Language repeated inside the same Name. d2 means that Language exists but Country does not.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'\n  Language",s2:''},
+  {reader:'Country',token:'NULL · r1 · d1',text:'r1 means a new Name begins. d1 says the Name exists, but Language does not.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'\n  Language\nName",s2:''},
+  {reader:'Country',token:"'gb' · r1 · d3",text:'Another Name begins. Open Name → Language and append gb.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'\n  Language\nName\nName\n  Language\n    Country: 'gb'",s2:''},
+  {reader:'DocId',token:'20 · r0 · d0',text:'The r0 boundary closes s1 and starts s2. Read its DocId.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'\n  Language\nName\nName\n  Language\n    Country: 'gb'",s2:'DocId: 20'},
+  {reader:'Country',token:'NULL · r0 · d1',text:'s2 contains a Name but no Language. Preserve the empty Name and finish both records.',s1:"DocId: 10\nName\n  Language\n    Country: 'us'\n  Language\nName\nName\n  Language\n    Country: 'gb'",s2:'DocId: 20\nName'}
+];
+let assemblyIndex=0,assemblyTimer=null;
+function prettyRecord(text){ if(!text)return '<span class="faint">Not started</span>'; return text.split('\n').map(line=>{const indent=(line.match(/^ */)||[''])[0].length;const clean=line.trim();const m=clean.match(/^([^:]+):\s*(.*)$/);return `<div style="padding-left:${indent*8}px">${m?`<span class="key">${m[1]}</span>: <span class="value">${m[2]}</span>`:`<span class="key">${clean}</span>`}</div>`;}).join(''); }
+function renderAssembly(){
+  const s=assemblySteps[assemblyIndex];
+  $$('[data-fsm]',$('#fsmSketch')).forEach(n=>{n.style.opacity=s.reader==='Start'||n.dataset.fsm===s.reader?'1':'.32';});
+  $('#assemblyReadout').innerHTML=`<strong>${s.reader} · ${s.token}</strong><span>${s.text}</span>`;
+  $('#assemblyOutput').innerHTML=`<div class="tiny muted">s1</div>${prettyRecord(s.s1)}<div class="tiny muted" style="margin-top:12px">s2</div>${prettyRecord(s.s2)}`;
+  $('#assemblyDots').innerHTML=assemblySteps.map((_,i)=>`<span class="step-dot ${i<assemblyIndex?'done':i===assemblyIndex?'current':''}"></span>`).join('');
+  $('#assemblyPrev').disabled=assemblyIndex===0;$('#assemblyNext').disabled=assemblyIndex===assemblySteps.length-1;
+}
+function stopAssembly(){clearInterval(assemblyTimer);assemblyTimer=null;$('#assemblyPlay').textContent='Play';}
+$('#assemblyPrev').addEventListener('click',()=>{stopAssembly();assemblyIndex=Math.max(0,assemblyIndex-1);renderAssembly();});
+$('#assemblyNext').addEventListener('click',()=>{stopAssembly();assemblyIndex=Math.min(assemblySteps.length-1,assemblyIndex+1);renderAssembly();});
+$('#assemblyPlay').addEventListener('click',()=>{if(assemblyTimer){stopAssembly();return;}if(assemblyIndex===assemblySteps.length-1)assemblyIndex=0;$('#assemblyPlay').textContent='Pause';assemblyTimer=setInterval(()=>{assemblyIndex++;renderAssembly();if(assemblyIndex===assemblySteps.length-1)stopAssembly();},reducedMotion.matches?250:1900);});
+
+const querySteps=[
+  ['FROM t','Start with r1 and r2 exactly as Figure 2 defines them. Every nested branch is still present.','Input: DocId, Links, Names, Languages, Countries, and URLs.'],
+  ['WHERE · prune branches','Keep a Name branch only when Url is defined and starts with http. Also keep records with DocId < 20.','r1 Name #1 and #2 survive. Name #3 has no Url, so it is pruned. r2 fails DocId < 20.'],
+  ['SELECT · project expressions','Id is emitted once per record. Url + Code is emitted at the level of its most-repeated input: Name.Language.Code.','The result remains nested even though the SQL contains no record constructor.'],
+  ['COUNT · WITHIN Name','Count Code independently inside each surviving Name. The first Name has two Codes; the second has zero.','Within-record aggregation is per Name, not one global count.'],
+  ['OUTPUT · t1','The output schema has Id, repeated Name, Cnt, repeated Language, and Str.','This is the paper\'s t1 result.']
+];
+let queryIndex=0,queryTimer=null;
+function renderQuery(){
+  $('#queryPhases').innerHTML=querySteps.map((s,i)=>`<div class="phase-item ${i===queryIndex?'active':''}"><span class="phase-num">0${i+1}</span><span>${s[0]}</span></div>`).join('');
+  $('#queryReadout').innerHTML=`<strong>${querySteps[queryIndex][0]}</strong><span style="display:block;margin-top:8px">${querySteps[queryIndex][1]}</span><span class="tiny" style="display:block;margin-top:10px">${querySteps[queryIndex][2]}</span>`;
+  const full=queryIndex===querySteps.length-1;
+  $('#queryResult').style.opacity='1';
+  $('#queryResult').innerHTML=`<div><span class="key">Id</span>: <span class="value">10</span></div><div><span class="key">Name</span></div><div class="indent"><span class="key">Cnt</span>: <span class="value">2</span></div><div class="indent"><span class="key">Language</span></div><div class="indent" style="padding-left:40px"><span class="key">Str</span>: <span class="value">'http://A,en-us'</span></div><div class="indent" style="padding-left:40px"><span class="key">Str</span>: <span class="value">'http://A,en'</span></div><div><span class="key">Name</span></div><div class="indent"><span class="key">Cnt</span>: <span class="value">0</span></div>${full?'':'<div class="tiny muted" style="margin-top:10px">Step to OUTPUT to complete the result.</div>'}`;
+  $('#queryPrev').disabled=queryIndex===0;$('#queryNext').disabled=queryIndex===querySteps.length-1;
+}
+function stopQuery(){clearInterval(queryTimer);queryTimer=null;$('#queryPlay').textContent='Play';}
+$('#queryPrev').addEventListener('click',()=>{stopQuery();queryIndex=Math.max(0,queryIndex-1);renderQuery();});
+$('#queryNext').addEventListener('click',()=>{stopQuery();queryIndex=Math.min(querySteps.length-1,queryIndex+1);renderQuery();});
+$('#queryPlay').addEventListener('click',()=>{if(queryTimer){stopQuery();return;}if(queryIndex===querySteps.length-1)queryIndex=0;$('#queryPlay').textContent='Pause';queryTimer=setInterval(()=>{queryIndex++;renderQuery();if(queryIndex===querySteps.length-1)stopQuery();},reducedMotion.matches?300:2100);});
+
+let execToken=0;
+function drawExecutionTree(phase=-1){
+  const svg=$('#execSketch'); if(!svg)return; const depth=+$('#treeDepth').value; const rc=roughSvg(svg); svg.innerHTML=''; const nodes={};
+  const leafX=770, rootX=205, clientX=50;
+  const midXs=depth===2?[]:depth===3?[465]:[395,580];
+  const levels=[{x:clientX,items:['client']},{x:rootX,items:['root']},...midXs.map((x,i)=>({x,items:i===0&&depth===4?['m1','m2']:['m3','m4','m5']})),{x:leafX,items:['l1','l2','l3','l4','l5','l6']}];
+  const yFor=(i,n)=> n===1?175:45+i*(260/(n-1));
+  const positions={};
+  levels.forEach((level,li)=>level.items.forEach((id,i)=>positions[id]={x:level.x,y:yFor(i,level.items.length),level:li}));
+  const links=[];
+  links.push(['client','root']);
+  const mid1=midXs.length?levels[2].items:[]; const mid2=midXs.length>1?levels[3].items:[];
+  if(!midXs.length) levels.at(-1).items.forEach(l=>links.push(['root',l]));
+  else { mid1.forEach(m=>links.push(['root',m])); if(mid2.length){mid1.forEach(m=>mid2.forEach(n=>links.push([m,n])));mid2.forEach(m=>levels.at(-1).items.forEach(l=>links.push([m,l])));} else mid1.forEach(m=>levels.at(-1).items.forEach(l=>links.push([m,l]))); }
+  links.forEach(([a,b],i)=>{const p=positions[a],q=positions[b]; const line=sketchLine(rc,svg,p.x+35,p.y,q.x-35,q.y,C.line,50+i);line.dataset.link=`${a}-${b}`;});
+  const labels={client:'CLIENT',root:'ROOT'}; mid1.forEach((m,i)=>labels[m]=depth===4?'L1 · sample':'MID · sample'); mid2.forEach(m=>labels[m]='L2 · sample'); levels.at(-1).items.forEach((l,i)=>labels[l]=`LEAF ${i+1}`);
+  Object.entries(positions).forEach(([id,p],i)=>{
+    const color=id==='client'?C.muted:id.startsWith('l')?C.green:C.blue;
+    const node=sketchRect(rc,svg,p.x-36,p.y-22,72,44,color,id==='root'?'#142538':'#111b25',80+i); node.dataset.node=id; nodes[id]=node;
+    svgText(svg,p.x,p.y+4,id==='client'?'query':id==='root'?'root':id.startsWith('l')?`leaf ${id.slice(1)}`:id, {size:10,cls:id.startsWith('l')?'green-text':'blue-text'});
+  });
+  svgText(svg,clientX,320,'request',{size:10,cls:'dim'}); svgText(svg,rootX,320,depth===2?'1 root':'1 root', {size:10,cls:'dim'});
+  if(midXs.length) svgText(svg,midXs[0],320,depth===4?'10 shown as samples':'100 shown as samples',{size:10,cls:'dim'});
+  svgText(svg,leafX,337,'2,900 leaves · 6 drawn',{size:10,cls:'dim'});
+  if(phase>=0) paintExecution(phase,nodes);
+}
+function paintExecution(phase){
+  $$('[data-node]',$('#execSketch')).forEach(n=>{n.style.opacity='.36';n.style.filter='none';});
+  $$('[data-link]',$('#execSketch')).forEach(n=>n.style.opacity='.16');
+  const light=ids=>ids.forEach(id=>{const n=$(`[data-node="${id}"]`,$('#execSketch'));if(n){n.style.opacity='1';n.style.filter='drop-shadow(0 0 7px rgba(88,230,173,.45))';}});
+  if(phase===0) light(['client','root']);
+  if(phase===1) light(['root','m1','m2','m3','m4','m5']);
+  if(phase===2) light(['l1','l2','l3','l4','l5','l6']);
+  if(phase===3) light(['m1','m2','m3','m4','m5','root']);
+  if(phase===4) light(['root','client']);
+  const slow=$('#stragglerToggle').checked && phase===2;
+  if(slow){const n=$('[data-node="l6"]',$('#execSketch'));if(n)n.style.filter='drop-shadow(0 0 9px rgba(255,125,145,.85))';}
+  $('#execPhases').innerHTML=['Receive and rewrite','Route to children','Scan tablets in parallel','Sum partial counts','Return final groups'].map((s,i)=>`<div class="phase-item ${i===phase?'active':''}"><span class="phase-num">0${i+1}</span><span>${s}${slow&&i===2?' · one tablet is slow':''}</span></div>`).join('');
+  const messages=[
+    ['Root receives the query','It reads table metadata, finds the tablets, and changes COUNT(B) into SUM(c) over child results.'],
+    ['Children receive smaller scans','Each child gets a disjoint tablet partition and the same SELECT A, COUNT(B) AS c GROUP BY A pattern.'],
+    ['Leaves scan column stripes','Slots process tablets concurrently. The dispatcher tracks their processing-time histogram and can redispatch an outlier.'],
+    ['Partial groups move upward','Intermediate servers sum counts for matching A values. No server needs to see every raw record.'],
+    ['Root emits the answer','The last aggregation combines child results into SELECT A, COUNT(B) GROUP BY A.']
+  ];
+  $('#execReadout').innerHTML=`<strong>${messages[phase][0]}</strong><span>${messages[phase][1]}</span>`;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,reducedMotion.matches?30:ms));
+$('#execRun').addEventListener('click',async()=>{ const token=++execToken; $('#execRun').disabled=true; drawExecutionTree(); for(let p=0;p<5;p++){if(token!==execToken)return;paintExecution(p);await wait(p===2&&$('#stragglerToggle').checked?1250:620);} if(token===execToken)$('#execRun').disabled=false; });
+$('#execReset').addEventListener('click',()=>{execToken++;$('#execRun').disabled=false;drawExecutionTree();$('#execReadout').innerHTML='<strong>Ready</strong><span>Choose a topology, then run the aggregation.</span>';$('#execPhases').innerHTML='';});
+$('#treeDepth').addEventListener('change',()=>{execToken++;$('#execRun').disabled=false;drawExecutionTree();});
+function updateSlots(){
+  const s=Math.max(1,+$('#slotServers').value||1),t=Math.max(1,+$('#slotThreads').value||1),n=Math.max(1,+$('#slotTablets').value||1);const slots=s*t;const per=n/slots;
+  $('#slotReadout').innerHTML=`<strong>${slots.toLocaleString()} slots</strong><span>${n.toLocaleString()} tablets ÷ ${slots.toLocaleString()} slots ≈ ${per.toFixed(per<10?1:0)} tablets per slot.</span>`;
+}
+['slotServers','slotThreads','slotTablets'].forEach(id=>$('#'+id).addEventListener('input',updateSlots));
+function updateScan(){
+  const n=+$('#scanPercent').value;$('#scanReadout').innerHTML=n===100?'<strong>100% · wait for all</strong><span>The slowest required tablet can set the response time.</span>':`<strong>${n}% · allow an earlier answer</strong><span>The result may be approximate because slow tablets can be omitted. ${n===98?'This is the paper\'s example threshold.':'The paper does not quantify this threshold\'s speedup.'}</span>`;
+}
+$('#scanPercent').addEventListener('input',updateScan);
+
+function drawLocal(){
+  const svg=$('#localSketch');if(!svg||svg.dataset.drawn)return;svg.dataset.drawn='1';const rc=roughSvg(svg);
+  sketchLine(rc,svg,60,25,60,215,C.muted,100);sketchLine(rc,svg,60,215,580,215,C.muted,101);
+  sketchLine(rc,svg,75,192,555,55,C.blue,102);sketchLine(rc,svg,75,150,555,130,C.amber,103);
+  sketchLine(rc,svg,355,42,355,215,C.faint,104);
+  svgText(svg,25,33,'time',{size:11,cls:'dim'});svgText(svg,565,243,'fields read',{size:11,cls:'dim',anchor:'end'});svgText(svg,190,88,'record-oriented',{size:12,cls:'amber-text'});svgText(svg,447,85,'columnar',{size:12,cls:'blue-text'});svgText(svg,355,237,'often dozens',{size:10,cls:'dim'});svgText(svg,83,237,'few fields: large gain',{size:10,cls:'green-text',anchor:'start'});
+}
+function drawTail(){
+  const svg=$('#tailSketch');if(!svg||svg.dataset.drawn)return;svg.dataset.drawn='1';const rc=roughSvg(svg);
+  sketchLine(rc,svg,45,20,45,175,C.muted,120);sketchLine(rc,svg,45,175,465,175,C.muted,121);
+  const heights=[135,108,75,51,32,21,13,9,6,4,3,2]; heights.forEach((h,i)=>{sketchRect(rc,svg,62+i*25,175-h,17,h,i>8?C.red:C.green,i>8?'#3b202b':'#173c32',130+i);});
+  svgText(svg,110,35,'99% finish quickly',{size:11,cls:'green-text'});svgText(svg,364,93,'stragglers',{size:11,cls:'red-text'});svgText(svg,430,201,'time per tablet',{size:10,cls:'dim',anchor:'end'});svgText(svg,20,30,'tablets',{size:10,cls:'dim'});
+}
+function drawParquet(){
+  const svg=$('#parquetSketch');if(!svg||svg.dataset.drawn)return;svg.dataset.drawn='1';const rc=roughSvg(svg);
+  sketchRect(rc,svg,30,30,300,260,C.blue,'#142538',150);sketchRect(rc,svg,570,30,300,260,C.green,'#122a24',151);
+  svgText(svg,180,62,'DREMEL · 2010',{size:13,cls:'blue-text',weight:700});svgText(svg,720,62,'PARQUET · FILE FORMAT',{size:13,cls:'green-text',weight:700});
+  const rows=[['field paths','column paths'],['repetition levels','repetition levels'],['definition levels','definition levels'],['column blocks','row groups → chunks → pages']];
+  rows.forEach((r,i)=>{const y=105+i*50;svgText(svg,180,y,r[0],{size:12});svgText(svg,720,y,r[1],{size:12});sketchLine(rc,svg,340,y-5,555,y-5,i===3?C.violet:C.green,160+i);svgText(svg,450,y-13,i===3?'adds structure':'preserves', {size:9,cls:'dim'});});
+  svgText(svg,450,313,'same nested encoding · different system boundary',{size:11,cls:'dim'});
+}
+
+const appendixSteps=[
+  ['procedure entry','Initialize the writer and pass repetitionLevel = 0. seenFields starts empty.'],
+  ['line 3','Add the current repetition and definition levels to this record writer.'],
+  ['lines 5–8','Read the next field and select its child writer. Start with the parent repetition level.'],
+  ['lines 9–13','If this field ID was already seen at this record level, repetition moves to the child writer\'s tree depth. Otherwise remember its first occurrence.'],
+  ['lines 14–16','An atomic child writes its value using the computed repetition level and its position-derived definition level.'],
+  ['lines 17–20','A record-valued child recurses with a new decoder and the child writer.'],
+  ['line 21','Repeat until the decoder has no more fields. The writer tree now holds the column stripes.']
+];
+const dSteps=[
+  ['Start','fetchLevel = 0 and selectLevel = 0. The readers and scalar expressions are implicit inputs.'],
+  ['Fetch','Advance readers whose next repetition level is at least fetchLevel. nextLevel becomes the maximum next repetition level.'],
+  ['selectLevel = fetchLevel','The deepest advanced reader now controls how far the scan has moved.'],
+  ['WHERE is true','Emit every expression whose repetition level is at least selectLevel, then set selectLevel = fetchLevel.'],
+  ['Next Fetch','A reader whose next repetition level is 1 does not advance when fetchLevel is 2. Only sufficiently deep readers move.'],
+  ['Emit deeper expressions','An outer expression at repetition level 0 is skipped when selectLevel is 2; a Language-level expression can emit.'],
+  ['Result','The scan evaluates select-project-aggregate directly over columns and emits correctly leveled output without record assembly.']
+];
+let appendixAIndex=0,appendixATimer=null,appendixDIndex=0,appendixDTimer=null;
+const pseudocode={
+  dissectCode:` 1  procedure DissectRecord(RecordDecoder decoder,
+ 2                FieldWriter writer, int repetitionLevel):
+ 3    Add current repetitionLevel and definition level to writer
+ 4    seenFields = {} // empty set of integers
+ 5    while decoder has more field values
+ 6      FieldWriter chWriter =
+ 7        child of writer for field read by decoder
+ 8      int chRepetitionLevel = repetitionLevel
+ 9      if set seenFields contains field ID of chWriter
+10        chRepetitionLevel = tree depth of chWriter
+11      else
+12        Add field ID of chWriter to seenFields
+13      end if
+14      if chWriter corresponds to an atomic field
+15        Write value of current field read by decoder
+16               using chWriter at chRepetitionLevel
+17      else
+18        DissectRecord(new RecordDecoder for nested record
+19                   read by decoder, chWriter, chRepetitionLevel)
+20      end if
+21    end while
+22  end procedure`,
+  assembleCode:` 1  Record AssembleRecord(FieldReaders[] readers):
+ 2    record = create a new record
+ 3    lastReader = select the root field reader in readers
+ 4    reader = readers[0]
+ 5    while reader has data
+ 6      Fetch next value from reader
+ 7      if current value is not NULL
+ 8        MoveToLevel(tree level of reader, reader)
+ 9        Append reader's value to record
+10      else
+11        MoveToLevel(full definition level of reader, reader)
+12      end if
+13      reader = reader that FSM transitions to
+14                when reading next repetition level from reader
+15      ReturnToLevel(tree level of reader)
+16    end while
+17    ReturnToLevel(0)
+18    End all nested records
+19    return record
+20  end procedure
+21
+22  MoveToLevel(int newLevel, FieldReader nextReader):
+23    End nested records up to the level of the lowest common
+24        ancestor of lastReader and nextReader.
+25    Start nested records from the level of the lowest common
+26        ancestor up to newLevel.
+27    Set lastReader to the one at newLevel.
+28  end procedure
+29
+30  ReturnToLevel(int newLevel) {
+31    End nested records up to newLevel.
+32    Set lastReader to the one at newLevel.
+33  }`,
+  fsmCode:` 1  procedure ConstructFSM(Field[] fields):
+ 2    for each field in fields:
+ 3      maxLevel = maximal repetition level of field
+ 4      barrier = next field after field or final FSM state otherwise
+ 5      barrierLevel = common repetition level of field and barrier
+ 6      for each preField before field whose
+ 7                   repetition level is larger than barrierLevel:
+ 8        backLevel = common repetition level of preField and field
+ 9        Set transition (field, backLevel) -> preField
+10      end for
+11      for each level in [barrierLevel+1..maxLevel]
+12          that lacks transition from field:
+13        Copy transition's destination from that of level-1
+14      end for
+15      for each level in [0..barrierLevel]:
+16        Set transition (field, level) -> barrier
+17      end for
+18    end for
+19  end procedure`,
+  scanCode:` 1  procedure Scan():
+ 2    fetchLevel = 0
+ 3    selectLevel = 0
+ 4    while stopping conditions are not met:
+ 5      Fetch()
+ 6      if WHERE clause evaluates to true:
+ 7        for each expression in SELECT clause:
+ 8          if (repetition level of expression) >= selectLevel:
+ 9            Emit value of expression
+10          end if
+11        end for
+12        selectLevel = fetchLevel
+13      else
+14        selectLevel = min(selectLevel, fetchLevel)
+15      end if
+16    end while
+17  end procedure
+18
+19  procedure Fetch():
+20    nextLevel = 0
+21    for each reader in field reader set:
+22      if (next repetition level of reader) >= fetchLevel:
+23        Advance reader to the next value
+24      endif
+25      nextLevel = max(nextLevel, next repetition level of reader)
+26    end for
+27    fetchLevel = nextLevel
+28  end procedure`
+};
+Object.entries(pseudocode).forEach(([id,text])=>{ $('#'+id).innerHTML=text.split('\n').map((line,i)=>`<span class="code-line" data-code-line="${i+1}">${line.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('\n'); });
+function renderAppendixA(){
+  const s=appendixSteps[appendixAIndex];$('#appendixAReadout').innerHTML=`<strong>${s[0]}</strong><span style="display:block;margin-top:7px">${s[1]}</span>`;
+  $$('#dissectCode [data-code-line]').forEach(l=>l.classList.toggle('active',(appendixAIndex===1&&l.dataset.codeLine==='3')||(appendixAIndex===2&&+l.dataset.codeLine>=5&&+l.dataset.codeLine<=8)||(appendixAIndex===3&&+l.dataset.codeLine>=9&&+l.dataset.codeLine<=13)||(appendixAIndex===4&&+l.dataset.codeLine>=14&&+l.dataset.codeLine<=16)||(appendixAIndex===5&&+l.dataset.codeLine>=17&&+l.dataset.codeLine<=20)||(appendixAIndex===6&&l.dataset.codeLine==='21')));
+  $('#appendixAPrev').disabled=appendixAIndex===0;$('#appendixANext').disabled=appendixAIndex===appendixSteps.length-1;
+}
+function renderAppendixD(){
+  const s=dSteps[appendixDIndex];$('#appendixDReadout').innerHTML=`<strong>${s[0]}</strong><span style="display:block;margin-top:7px">${s[1]}</span>`;
+  $$('#scanCode [data-code-line]').forEach(l=>l.classList.remove('active'));
+  const ranges=[[2,3],[19,27],[12,12],[6,12],[19,27],[7,12],[5,16]][appendixDIndex];
+  $$('#scanCode [data-code-line]').forEach(l=>{const n=+l.dataset.codeLine;l.classList.toggle('active',n>=ranges[0]&&n<=ranges[1]);});
+  $('#appendixDPrev').disabled=appendixDIndex===0;$('#appendixDNext').disabled=appendixDIndex===dSteps.length-1;
+}
+function stopAppendixA(){clearInterval(appendixATimer);appendixATimer=null;$('#appendixAPlay').textContent='Play';}
+function stopAppendixD(){clearInterval(appendixDTimer);appendixDTimer=null;$('#appendixDPlay').textContent='Play';}
+$('#appendixAPrev').addEventListener('click',()=>{stopAppendixA();appendixAIndex=Math.max(0,appendixAIndex-1);renderAppendixA();});
+$('#appendixANext').addEventListener('click',()=>{stopAppendixA();appendixAIndex=Math.min(appendixSteps.length-1,appendixAIndex+1);renderAppendixA();});
+$('#appendixAPlay').addEventListener('click',()=>{if(appendixATimer){stopAppendixA();return;}if(appendixAIndex===appendixSteps.length-1)appendixAIndex=0;$('#appendixAPlay').textContent='Pause';appendixATimer=setInterval(()=>{appendixAIndex++;renderAppendixA();if(appendixAIndex===appendixSteps.length-1)stopAppendixA();},reducedMotion.matches?250:1800);});
+$('#appendixDPrev').addEventListener('click',()=>{stopAppendixD();appendixDIndex=Math.max(0,appendixDIndex-1);renderAppendixD();});
+$('#appendixDNext').addEventListener('click',()=>{stopAppendixD();appendixDIndex=Math.min(dSteps.length-1,appendixDIndex+1);renderAppendixD();});
+$('#appendixDPlay').addEventListener('click',()=>{if(appendixDTimer){stopAppendixD();return;}if(appendixDIndex===dSteps.length-1)appendixDIndex=0;$('#appendixDPlay').textContent='Pause';appendixDTimer=setInterval(()=>{appendixDIndex++;renderAppendixD();if(appendixDIndex===dSteps.length-1)stopAppendixD();},reducedMotion.matches?250:2000);});
+$('#appendixTabs').addEventListener('click',e=>{const b=e.target.closest('[data-appendix]');if(!b)return;$$('#appendixTabs [data-appendix]').forEach(x=>x.classList.toggle('active',x===b));['a','b','c','d'].forEach(x=>$('#appendix'+x.toUpperCase()).hidden=x!==b.dataset.appendix);});
+
+function stopAllTours(){[stopAlice,stopLevel,stopShred,stopAssembly,stopQuery,stopAppendixA,stopAppendixD].forEach(fn=>fn());}
+function initialize(){
+  drawHero();drawFSM();drawLocal();drawTail();drawParquet();renderRecord('r1');renderColumnWall();renderLevel();renderAlice();renderLayout();renderShred();renderAssembly();renderQuery();drawExecutionTree();updateSlots();updateScan();renderAppendixA();renderAppendixD();
+  const id=location.hash.slice(1);showChapter(chapters.some(c=>c.dataset.id===id)?id:'start',false);
+}
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(chapters.some(c=>c.dataset.id===id)) showChapter(id,false); });
+initialize();
+})();
+</script>
+</body>
+</html>
