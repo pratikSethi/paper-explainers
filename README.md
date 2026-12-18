@@ -12,6 +12,12 @@ index.html          Landing page
 dremel/
   index.html        Dremel interactive playground
   sources.md        Paper and related-format references
+dremel-decade/
+  index.html        Dremel retrospective playground
+  sources.md        Retrospective paper references
+mapreduce/
+  index.html        MapReduce execution playground
+  sources.md        Paper references
 ```
 
 ## Preview locally
@@ -38,3 +44,5 @@ Keep third-party PDFs out of the public repository unless their license permits 
 ## Current explainers
 
 - [Dremel: Interactive Analysis of Web-Scale Datasets](https://pratiksethi.dev/paper-explainers/dremel/) — nested columnar storage, repetition and definition levels, record assembly, distributed query execution, and the connection to Apache Parquet.
+- [Dremel: A Decade of Interactive SQL Analysis at Web Scale](https://pratiksethi.dev/paper-explainers/dremel-decade/) — the retrospective: disaggregated storage and memory, in situ analysis, serverless execution, Capacitor, and interactive latency. Prototype currently covers disaggregation.
+- [MapReduce: Simplified Data Processing on Large Clusters](https://pratiksethi.dev/paper-explainers/mapreduce/): the programming model, execution overview, shuffle, fault tolerance, and backup tasks. Prototype currently covers one word-count execution lab.
